@@ -246,7 +246,7 @@ public abstract class AircraftEntity extends Entity {
 
     /** Há bloco sólido até {@code distance} blocos abaixo da aeronave? */
     public boolean nearGround(double distance) {
-        return !level().noCollision(this, getBoundingBox().move(0, -distance, 0));
+        return !level().noCollision(this, getBoundingBox().expandTowards(0, -distance, 0)); // estica até o chão
     }
 
     /** Copia para a física local o que veio de quem está simulando (ver tick). */
@@ -510,8 +510,19 @@ public abstract class AircraftEntity extends Entity {
 
     /** Velocidade em km/h (1 bloco = 1 m, 20 ticks por segundo). */
     public double speedKmh() {
-        Vec3 v = getDeltaMovement();
-        if (!isControlledByLocalInstance()) v = new Vec3(getX() - xo, getY() - yo, getZ() - zo);
-        return v.length() * 20 * 3.6;
+        return observedVelocity().length() * 20 * 3.6;
+    }
+
+    /** Velocidade real (blocos/tick): a simulada para quem pilota, a observada pela posição para os demais. */
+    public Vec3 observedVelocity() {
+        return isControlledByLocalInstance() ? getDeltaMovement() : new Vec3(getX() - xo, getY() - yo, getZ() - zo);
+    }
+
+    /** Ângulo de ataque aproximado (graus): quanto o nariz aponta acima da trajetória real. */
+    public float angleOfAttack() {
+        Vec3 v = observedVelocity();
+        if (v.lengthSqr() < 1.0E-4) return 0F;
+        float path = (float) (Mth.atan2(v.y, v.horizontalDistance()) * Mth.RAD_TO_DEG);   // + = subindo
+        return -getXRot() - path;                                                         // xRot < 0 = nariz para cima
     }
 }

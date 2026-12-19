@@ -21,9 +21,18 @@ public class PlaneEntity extends AircraftEntity {
     static final double MAX_SPEED = 1.7;    // blocos/tick com potência máxima (~122 km/h)
     static final double TAKEOFF = 0.85;     // sustentação total
     static final double STALL = 0.5;        // abaixo disso não sustenta
+    /** Ângulo de ataque em que a asa perde sustentação (estol) e em que o aviso começa a soar. */
+    static final float CRITICAL_AOA = 18F;
+    static final float WARNING_AOA = 10F;   // ~1 s antes do estol numa subida forçada
+    /** Perto do chão com o trem baixado (aproximação/arredondamento): só estola se ficar devagar demais. */
+    static final double LANDING_HEIGHT = 10.0;
 
     private double speed;
     private double fallSpeed;
+    /** Asa em estol (física local de quem pilota). Sai baixando o nariz e ganhando velocidade. */
+    private boolean stalled;
+    /** Ticks depois de sair do estol em que só a velocidade (não o ângulo) faz estolar de novo. */
+    private int stallGrace;
 
     public PlaneEntity(EntityType<? extends PlaneEntity> type, Level level) {
         super(type, level);
@@ -55,27 +64,52 @@ public class PlaneEntity extends AircraftEntity {
     }
 
     /**
-     * Perto de perder sustentação: liga o aviso ESTOL do painel e o alarme. Usa a velocidade real (vale para o piloto
-     * e para o passageiro, cujo jogo não simula o avião).
-     * <ul>
-     *   <li>Em voo: abaixo de ~47 km/h, um pouco antes do nariz começar a cair (~48 km/h).</li>
-     *   <li>Pousando (trem baixado, até 4 blocos do chão): só abaixo de ~40 km/h, caindo de verdade. A aproximação
-     *       normal (~50–65 km/h) e o arredondamento não disparam.</li>
-     * </ul>
+     * Aviso de estol (ESTOL no painel + alarme). Como num avião de verdade, olha o ângulo de ataque: nariz alto demais
+     * para a trajetória (subida íngreme perdendo velocidade, puxar o nariz devagar demais) acende o aviso antes da asa
+     * estolar. Também acende se a velocidade ficar baixa demais. Usa a velocidade real (vale para o piloto e para o
+     * passageiro, cujo jogo não simula o avião).
+     * <p>Pousando (trem baixado, perto do chão) só acende se ficar devagar demais (~40 km/h): a aproximação e o
+     * arredondamento normais não disparam.
      */
     public boolean isStalling() {
         if (speedKmh() <= 5) return false;
         // onGround() pisca ao taxiar (a física zera a vertical no chão); por isso olha se há chão logo abaixo.
         if (onGround() || nearGround(0.4)) return false;
         double sustain = (speedKmh() / 72.0 - STALL) / (TAKEOFF - STALL);   // km/h -> blocos/tick -> 0..1
-        boolean landing = isGearDown() && nearGround(4.0);
-        return sustain < (landing ? 0.15 : 0.45);
+        if (isLandingConfig()) return sustain < 0.15;
+        return stalled || angleOfAttack() > WARNING_AOA || sustain < 0.85;   // 0,85 = ~57 km/h
+    }
+
+    private boolean isLandingConfig() {
+        return isGearDown() && nearGround(LANDING_HEIGHT);
+    }
+
+    /** Asa em estol agora (só faz sentido para quem simula o voo). */
+    public boolean isWingStalled() {
+        return stalled;
     }
 
     @Override
     protected void flightTick(AircraftInput in, boolean engine) {
         boolean ground = onGround();
         float lift = (float) lift();
+
+        // Estol: ângulo de ataque além do crítico (ou devagar demais) e a asa deixa de sustentar.
+        // Saída: nariz abaixo do horizonte e velocidade de volta, ou seja, baixar o nariz e dar potência.
+        float aoa = angleOfAttack();
+        if (stallGrace > 0) stallGrace--;
+        if (ground) {
+            stalled = false;
+        } else if (!stalled) {
+            boolean landing = isLandingConfig();
+            boolean tooSlow = lift < (landing ? 0.15F : 0.4F);
+            boolean tooSteep = !landing && stallGrace == 0 && aoa > CRITICAL_AOA;
+            stalled = tooSlow || tooSteep;
+        } else if (getXRot() > 5F && lift > 0.7F) {
+            stalled = false;
+            stallGrace = 40;
+        }
+        float wing = stalled ? lift * 0.35F : lift;   // sustentação que a asa entrega agora
 
         // Potência
         if (engine) {
@@ -87,7 +121,9 @@ public class PlaneEntity extends AircraftEntity {
         double max = MAX_SPEED * (gearDown ? 1.0 : 1.15);
         double target = throttle * max;
         speed += (target - speed) * (speed < target ? 0.02 : 0.006);
-        speed += Math.sin(getXRot() * Mth.DEG_TO_RAD) * 0.012;     // mergulho acelera, subida freia
+        // Mergulho acelera; subida freia bem mais: subir íngreme (ou com pouca potência) vai gastando a velocidade
+        // até estolar. Com potência máxima o avião sustenta uns 22° de subida.
+        speed += Math.sin(getXRot() * Mth.DEG_TO_RAD) * (getXRot() < 0 ? 0.04 : 0.012);
         if (ground) {
             speed *= 0.994;
             if (in.back() && throttle <= 0.01F) speed *= 0.92;     // freio
@@ -97,7 +133,8 @@ public class PlaneEntity extends AircraftEntity {
 
         // Rolagem (Numpad 4/6) com nivelamento automático
         float rollIn = ground ? 0 : in.roll();
-        if (rollIn != 0) roll = Mth.clamp(roll + rollIn * 3F, -65F, 65F);
+        if (rollIn != 0) roll = Mth.clamp(roll + rollIn * 3F * (stalled ? 0.4F : 1F), -65F, 65F);
+        else if (stalled && Math.abs(roll) > 2F) roll = Mth.clamp(roll + Math.signum(roll) * 0.6F, -65F, 65F); // asa cai
         else roll *= 0.9F;
 
         // Arfagem (Numpad 5 sobe o nariz, 8 abaixa)
@@ -108,8 +145,9 @@ public class PlaneEntity extends AircraftEntity {
             else pitch += -pitch * 0.2F;
             pitch = Math.min(pitch, 0F);
         } else {
-            pitch += pitchIn * 1.6F * (0.4F + 0.6F * lift);
-            if (lift < 0.5F) pitch += (0.5F - lift) * 1.6F * (float) Math.min(1.0, speed / 0.3); // estol: o nariz cai
+            if (stalled && pitchIn < 0) pitchIn = 0;                    // em estol o profundor não levanta o nariz
+            pitch += pitchIn * 1.6F * (0.4F + 0.6F * wing);
+            if (stalled) pitch += 2.2F * (float) Math.min(1.0, speed / 0.3);                 // estol: o nariz cai
             pitch = Mth.clamp(pitch, -35F, 40F);
         }
         setXRot(pitch);
@@ -117,14 +155,14 @@ public class PlaneEntity extends AircraftEntity {
         // Guinada (A/D) + curva pela inclinação
         float yaw = getYRot();
         if (ground) yaw += in.yaw() * (float) Math.min(3.0, speed * 4.0);
-        else yaw += in.yaw() * 1.0F * lift + Mth.sin(roll * Mth.DEG_TO_RAD) * 2.4F * lift;
+        else yaw += in.yaw() * 1.0F * wing + Mth.sin(roll * Mth.DEG_TO_RAD) * 2.4F * wing;
         setYRot(yaw);
 
         // Velocidade
         if (ground) fallSpeed = 0;
         else {
-            fallSpeed += 0.05 * (1 - lift);
-            fallSpeed *= lift >= 1 ? 0.8 : 0.97;
+            fallSpeed += 0.05 * (1 - wing);
+            fallSpeed *= wing >= 1 ? 0.8 : 0.97;
         }
         Vec3 v = Vec3.directionFromRotation(pitch, yaw).scale(speed).add(0, -fallSpeed, 0);
         if (ground && v.y < 0) v = new Vec3(v.x, -0.04, v.z);

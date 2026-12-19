@@ -48,12 +48,23 @@ anda para frente sem perder altura; no avião, solte os Numpads 4/6 e as asas vo
 **Sons:** cada aeronave tem seu som gravado (arquivos enviados pelo dono do modpack): motor de Cessna 172 no avião
 (com marcha lenta, mais alto e mais agudo com a potência), partida + rotor + desligamento no helicóptero (a partida toca quando
 ele liga parado e passa para o rotor quando ele pega rotação, ~8 s; quando o piloto desce ou o combustível acaba,
-o motor desliga e as pás perdem giro devagar, ~20 s, com o som do rotor parando) e hélices no drone. No avião, abaixo de ~47 km/h no ar (pousando com o trem baixado, só abaixo de ~40 km/h)
-soa o **alarme de estol** de Airbus junto com o aviso
-ESTOL do painel (só quem está dentro ouve; também apita logo depois de decolar e na hora de pousar, como num avião
-de verdade). Ouve-se de longe: avião até
+o motor desliga e as pás perdem giro devagar, ~20 s, com o som do rotor parando) e hélices no drone. No avião soa o **alarme de estol** de Airbus junto com
+o aviso ESTOL do painel (só quem está dentro ouve) — ver "Estol" abaixo. Ouve-se de longe: avião até
 72 blocos, helicóptero 80, drone 36. Os loops saem de `tools/make_sound_loops.py` e ficam em
 `assets/aeroporto/sounds/` (mono, para o som vir da direção certa).
+
+**Estol (avião):** funciona pelo ângulo de ataque, como na vida real. Subir íngreme demais (ou com pouca potência)
+vai gastando a velocidade; o avião começa a afundar com o nariz alto e, quando o nariz fica mais de ~18° acima da
+trajetória (ou abaixo de ~45 km/h), a asa estola: o nariz cai sozinho, o profundor não levanta mais o nariz e uma asa
+tende a cair. Para sair: **nariz abaixo do horizonte + potência** até passar de ~54 km/h. O aviso (painel + alarme)
+começa ~1 s antes, com o nariz ~10° acima da trajetória ou abaixo de ~57 km/h. Com potência máxima o avião
+sustenta uns 22° de subida. Pousando (trem baixado, até 10 blocos do chão) o aviso só soa abaixo de ~40 km/h, e a
+aproximação normal (~60–70 km/h) não estola.
+
+**Luzes:** padrão de aviação nas três aeronaves, acesas enquanto o motor tem força. Navegação fixa (vermelha à
+esquerda, verde à direita, branca atrás), anticolisão vermelha piscando em cima e embaixo, e strobe branco com flash
+duplo nas pontas das asas do avião em voo. No drone: vermelha e verde nos motores da frente, brancas nos de trás.
+Acesas brilham no escuro; apagadas ficam como lentes escuras.
 
 **Pinturas (como no GTA):** cada aeronave nova sai com uma pintura sorteada (avião 8, helicóptero 8, drone 6), seja
 colocada pelo item, pelo criativo ou por `/summon`. Ao colocar, a barra de ação mostra qual saiu. Desmontada, ela vira

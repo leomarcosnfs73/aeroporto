@@ -752,6 +752,13 @@ def gen_aircraft_textures():
     lamp = new_img()
     lamp.paste((255, 244, 200, 255), (0, 0, 16, 16))
     save('aircraft/lamp', lamp)
+    # Lentes das luzes de navegação: cor viva com miolo claro (vistas acesas em brilho máximo pelo renderer)
+    for name, col, core in (('light_red', (235, 30, 26), (255, 170, 150)), ('light_green', (30, 220, 70), (190, 255, 200)),
+                            ('light_white', (235, 236, 240), (255, 255, 255))):
+        im = new_img()
+        im.paste(col + (255,), (0, 0, 16, 16))
+        im.paste(core + (255,), (5, 5, 11, 11))
+        save(f'aircraft/{name}', im)
 
 
 def ael(frm, to, tex, faces=None, rot=None, full_uv=False):
@@ -770,7 +777,8 @@ def glass(frm, to):
 AIRCRAFT_TEXTURES = {k: ac(v) for k, v in {
     'body': 'plane_body', 'white': 'paint_white', 'blue': 'paint_blue', 'red': 'paint_red', 'heli': 'heli_body',
     'dark': 'metal_dark', 'metal': 'metal', 'drone': 'drone_body', 'deck': 'drone_deck', 'blade': 'blade',
-    'glass': 'glass', 'tire': 'tire', 'lamp': 'lamp'}.items()}
+    'glass': 'glass', 'tire': 'tire', 'lamp': 'lamp',
+    'lred': 'light_red', 'lgreen': 'light_green', 'lwhite': 'light_white'}.items()}
 
 
 def aircraft_model(name, elements, display=None):
@@ -796,6 +804,38 @@ def plane_body():
         ael([7.5, 8.5, -13], [8.5, 16, -8], '#blue'),                         # deriva
         ael([7.5, 15, -13.5], [8.5, 16, -12.5], '#red'),
     ]
+
+
+# Luzes (padrão de aviação; nariz em +z, então a esquerda do piloto é +x):
+#   navegação: vermelha na ponta esquerda, verde na direita, branca na cauda (acesas com o motor ligado)
+#   anticolisão (beacon): vermelha piscando em cima e embaixo da fuselagem
+#   strobe: branca, flash duplo nas pontas das asas (só avião)
+def light(cx, cy, cz, tex, size=1.0, w=None):
+    hx = (w or size) / 2
+    hs = size / 2
+    return ael([cx - hx, cy - hs, cz - hs], [cx + hx, cy + hs, cz + hs], tex, full_uv=True)
+
+
+LIGHTS = {
+    'plane': {
+        'nav': [light(30.5, 4, 15.5, '#lred'), light(-14.5, 4, 15.5, '#lgreen'), light(8, 7.5, -13.5, '#lwhite')],
+        'beacon': [light(8, 16.5, -12.5, '#lred'), light(8, 2.5, 8, '#lred', w=1.5)],
+        'strobe': [light(30.5, 4, 13.5, '#lwhite'), light(-14.5, 4, 13.5, '#lwhite')],
+    },
+    'helicopter': {
+        'nav': [light(13.5, 9.5, -9.5, '#lred'), light(2.5, 9.5, -9.5, '#lgreen'), ael([7.5, 12, -16], [8.5, 13, -15.5], '#lwhite', full_uv=True)],  # -16 é o limite do formato
+        'beacon': [light(8, 16.5, -13.25, '#lred'), light(8, 2.5, 10, '#lred', w=1.5)],
+    },
+    'drone': {   # motores dianteiros: vermelho (esq.) e verde (dir.); traseiros: branco
+        'nav': [light(16.5, 5.5, 18.2, '#lred', 1.2), light(-0.5, 5.5, 18.2, '#lgreen', 1.2),
+                light(16.5, 5.5, -2.2, '#lwhite', 1.2), light(-0.5, 5.5, -2.2, '#lwhite', 1.2)],
+        'beacon': [light(8, 6.5, 2, '#lred', 1.0, w=1.5), light(8, 2.5, 8, '#lred', w=1.5)],
+    },
+}
+
+
+def lights_of(kind):
+    return [e for part in LIGHTS[kind].values() for e in part]
 
 
 def plane_gear():
@@ -974,10 +1014,13 @@ def gen_aircraft_models():
     aircraft_model('helicopter_tail_rotor', heli_tail_rotor())
     aircraft_model('drone_body', drone_body())
     aircraft_model('drone_rotor', drone_rotor())
+    for kind, parts in LIGHTS.items():
+        for part, els in parts.items():
+            aircraft_model(f'{kind}_{part}', els)
     # Itens: o próprio modelo 3D, reduzido
-    aircraft_model('plane_item', plane_body() + plane_gear() + plane_prop(), item_display(0.34, 1))
-    aircraft_model('helicopter_item', heli_body() + heli_rotor() + heli_tail_rotor(), item_display(0.32, -1))
-    aircraft_model('drone_item', drone_body() + [e for mx, mz in DRONE_MOTORS for e in drone_rotor(mx, mz)],
+    aircraft_model('plane_item', plane_body() + plane_gear() + plane_prop() + lights_of('plane'), item_display(0.34, 1))
+    aircraft_model('helicopter_item', heli_body() + heli_rotor() + heli_tail_rotor() + lights_of('helicopter'), item_display(0.32, -1))
+    aircraft_model('drone_item', drone_body() + lights_of('drone') + [e for mx, mz in DRONE_MOTORS for e in drone_rotor(mx, mz)],
                    item_display(0.42, 2))
     gen_palette_models()
     # Peças de crafting

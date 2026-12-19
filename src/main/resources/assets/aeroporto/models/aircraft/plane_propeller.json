@@ -13,6 +13,9 @@
     "glass": "aeroporto:block/aircraft/glass",
     "tire": "aeroporto:block/aircraft/tire",
     "lamp": "aeroporto:block/aircraft/lamp",
+    "lred": "aeroporto:block/aircraft/light_red",
+    "lgreen": "aeroporto:block/aircraft/light_green",
+    "lwhite": "aeroporto:block/aircraft/light_white",
     "particle": "aeroporto:block/aircraft/paint_white"
   },
   "elements": [

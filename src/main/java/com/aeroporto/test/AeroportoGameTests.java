@@ -8,6 +8,7 @@ import com.aeroporto.block.HangarDoorBlock;
 import com.aeroporto.block.entity.FuelPumpBlockEntity;
 import com.aeroporto.door.HangarDoorScheduler;
 import net.minecraft.core.BlockPos;
+import java.util.List;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -193,25 +194,29 @@ public class AeroportoGameTests {
         h.succeed();
     }
 
-    /** Aviso de estol: não dispara numa aproximação normal de pouso, só quando o avião está perdendo sustentação. */
+    /** Aviso de estol: não dispara numa aproximação normal de pouso; em voo olha o ângulo de ataque e a velocidade. */
     @GameTest(template = "empty8")
     public static void stallWarningIgnoresNormalLanding(GameTestHelper h) {
         floor(h);
         PlaneEntity plane = (PlaneEntity) h.spawn(Aeroporto.PLANE.get(), new BlockPos(4, 1, 4));
         plane.setNoGravity(true);
-        java.util.function.BiConsumer<Double, Double> at = (height, kmh) -> {
-            Vec3 p = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 4))).add(0, height, 0);
+        // (altura, km/h, nariz acima do horizonte, ângulo da trajetória, trem baixado) -> deve avisar?
+        record Case(double height, double kmh, float nose, float path, boolean gear, boolean warn, String what) {}
+        List<Case> cases = List.of(
+                new Case(2.5, 55, 0, -3, true, false, "aproximação normal a 55 km/h"),
+                new Case(2.5, 34, 0, -3, true, true, "pousando devagar demais (34 km/h)"),
+                new Case(2.5, 75, 0, 0, false, false, "voo nivelado a 75 km/h"),
+                new Case(2.5, 50, 0, 0, false, true, "voo a 50 km/h (devagar)"),
+                new Case(2.5, 75, 20, 20, false, false, "subida de 20° a 75 km/h, trajetória acompanhando o nariz"),
+                new Case(2.5, 75, 20, 2, false, true, "nariz 20° acima mas avião afundando (ângulo de ataque alto)"));
+        for (Case c : cases) {
+            Vec3 p = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 4))).add(0, c.height(), 0);
             plane.setPos(p.x, p.y, p.z);
-            plane.setDeltaMovement(0, 0, kmh / 72.0);
-        };
-        at.accept(2.5, 55.0);                                   // aproximação normal, trem baixado
-        if (plane.isStalling()) h.fail("aviso de estol na aproximação a 55 km/h");
-        at.accept(2.5, 34.0);                                   // pousando devagar demais
-        if (!plane.isStalling()) h.fail("sem aviso a 34 km/h perto do chão");
-        at.accept(5.5, 55.0);                                   // voando a 55 km/h: ainda sustenta
-        if (plane.isStalling()) h.fail("aviso de estol em voo a 55 km/h");
-        at.accept(5.5, 42.0);                                   // voando a 42 km/h: perdendo sustentação
-        if (!plane.isStalling()) h.fail("sem aviso em voo a 42 km/h");
+            plane.applyControl(0F, 0.5F, c.gear());
+            plane.setXRot(-c.nose());
+            plane.setDeltaMovement(Vec3.directionFromRotation(-c.path(), plane.getYRot()).scale(c.kmh() / 72.0));
+            if (plane.isStalling() != c.warn()) h.fail((c.warn() ? "faltou aviso: " : "aviso indevido: ") + c.what());
+        }
         h.succeed();
     }
 
