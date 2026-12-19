@@ -42,11 +42,18 @@ minecraft {
 
         register('client') {
             systemProperty 'forge.enabledGameTestNamespaces', mod_id
+            // Teste multijogador (-Pmp): jogo em run-mp/ que já entra no servidor local.
+            if (project.hasProperty('mp')) {
+                workingDir = layout.projectDirectory.dir('run-mp')
+                args '--quickPlayMultiplayer', 'localhost:25565', '--username', 'Piloto'
+            }
         }
 
         register('server') {
             systemProperty 'forge.enabledGameTestNamespaces', mod_id
             args '--nogui'
+            // Servidor dedicado de teste em pasta própria (não mistura com o mundo do runClient/GameTest).
+            workingDir = layout.projectDirectory.dir('run-server')
         }
 
         register('gameTestServer') {

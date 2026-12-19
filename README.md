@@ -88,6 +88,16 @@ chão. O item guarda pintura, estrutura e combustível (aparecem na descrição)
 recolher e colocar de novo não conserta. Tiros, explosões e mobs causam dano de verdade. No criativo, um golpe some
 com ela. Destruída (estrutura a zero), ela explode em sucata (alguns lingotes de ferro).
 
+## Servidor (multijogador)
+
+Funciona em servidor dedicado; o mod precisa estar no servidor e em todos os jogadores. Tudo que é visual fica só
+no cliente; o servidor manda em dano, combustível, pintura e portas. O voo é calculado no jogo de quem pilota (como
+barcos) e o servidor confere. As aeronaves nunca contam como "veículo flutuando", então `allow-flight=false` não
+expulsa o piloto. Servidor travando (geração de terreno) pode dar "puxões" no voo: pré-gere o mapa.
+
+Teste local: `gradlew runServer` sobe um servidor em `run-server/` (crie `eula.txt` com `eula=true` e use
+`online-mode=false`) e `gradlew runClient -Pmp` abre um jogo em `run-mp/` que já entra nele como "Piloto".
+
 ## Como usar
 
 - **Marcações** apontam para onde você está olhando ao colocar: setas, números e curvas ficam de pé para quem vem de trás.

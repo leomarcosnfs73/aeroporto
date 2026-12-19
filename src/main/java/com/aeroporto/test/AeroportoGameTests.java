@@ -316,6 +316,18 @@ public class AeroportoGameTests {
         });
     }
 
+    /** Servidor com allow-flight=false expulsa quem voa em veículo "com gravidade": aeronave nunca pode ter. */
+    @GameTest(template = "empty8")
+    public static void aircraftNeverCountsAsFloatingVehicle(GameTestHelper h) {
+        AircraftEntity plane = h.spawn(Aeroporto.PLANE.get(), new BlockPos(4, 3, 4));
+        CompoundTag tag = new CompoundTag();
+        plane.saveWithoutId(tag);
+        tag.putBoolean("NoGravity", false);                    // como um /summon com NBT ou /data faria
+        plane.load(tag);
+        if (!plane.isNoGravity()) h.fail("aeronave ficou com gravidade vanilla: servidor expulsaria o piloto");
+        h.succeed();
+    }
+
     /** Toda aeronave nova sai com uma pintura válida. */
     @GameTest(template = "empty8")
     public static void aircraftGetsPalette(GameTestHelper h) {

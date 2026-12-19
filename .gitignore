@@ -30,3 +30,5 @@ repo
 run-data
 
 __pycache__/
+run-server
+run-mp

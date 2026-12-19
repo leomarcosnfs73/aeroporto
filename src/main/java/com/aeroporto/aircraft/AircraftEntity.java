@@ -88,6 +88,17 @@ public abstract class AircraftEntity extends Entity {
         blocksBuilding = true;
     }
 
+    /**
+     * Sempre "sem gravidade" para o vanilla: a gravidade é feita pela própria física. Em servidor com
+     * allow-flight=false, veículo com gravidade parado no ar por 4 s expulsa o piloto ("Flying is not enabled").
+     * O flag salvo (NoGravity) pode ser sobrescrito por /summon com NBT, /data ou outros mods, então não dá para
+     * confiar só no setNoGravity do construtor.
+     */
+    @Override
+    public boolean isNoGravity() {
+        return true;
+    }
+
     public abstract AircraftSpec spec();
 
     public abstract Item item();
