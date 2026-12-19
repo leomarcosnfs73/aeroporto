@@ -1,8 +1,8 @@
-# Aeroporto
+# LCS Aeroporto
 
 Mod para **Minecraft 1.20.1 / Forge 47.x** com blocos para montar aeroportos (feito para usar junto do
 Immersive Aircraft) e com **aeronaves próprias**: avião, helicóptero e drone de carga, com controles no estilo
-do GTA V para PC. Tudo fica na aba **Aeroporto** do menu criativo.
+do GTA V para PC. Tudo fica na aba **LCS Aeroporto** do menu criativo (é também o nome que o Jade mostra).
 
 ## Blocos
 
@@ -15,6 +15,26 @@ do GTA V para PC. Tudo fica na aba **Aeroporto** do menu criativo.
 | Iluminação | Luzes de Borda (branca, azul, vermelha, verde, amarela), Luz de Aproximação Sequencial, Farol Rotativo, Luz de Obstáculo |
 | Sinalização | Placa de Taxiway (A–H, setas, PARE), Biruta, Cone |
 | Estruturas | Portão de Hangar, Radar de Aeródromo, Bomba de Combustível |
+| Hangar | Chapa Ondulada (cinza, branca, verde-oliva, enferrujada), Telhado de Chapa (+ escada e laje), Viga de Aço, Piso de Hangar (liso e com faixa amarela), Faixa Zebrada, Luminária de Hangar |
+| Heliponto | Piso de Heliponto, Borda, Canto, Lateral e Centro do H, Farol de Heliponto (pisca branco, verde e amarelo); as luzes de perímetro são as Luzes de Borda verdes |
+
+## Plantas (construções prontas)
+
+Feitas na bancada; com a planta na mão, o contorno aparece no chão mirado (azul, com a entrada em amarelo).
+Clicando no chão, a construção monta à sua frente com a entrada virada para você, e a planta é gasta (no criativo,
+não). O piso substitui a camada do chão clicado e, onde o terreno é mais baixo, ganha fundação de concreto.
+Precisa de espaço livre: grama, flores, neve e folhas saem sozinhas; qualquer outra coisa no caminho impede a
+montagem (nada é mexido) e é marcada com partículas, com a posição no chat.
+
+| Planta | Tamanho (L × F × A) | Para |
+|---|---|---|
+| Hangar (Avião) | 13 × 12 × 10, vão livre de 11, portão 9 × 5 | o avião (asa de ~7 blocos) |
+| Hangar Pequeno | 9 × 9 × 8, vão livre de 7, portão 7 × 4 | helicóptero (rotor de 6) ou drone |
+| Heliponto | 9 × 9, H 3 × 3 no centro | pouso de helicóptero |
+
+Os hangares vêm com chapa, vigas nos cantos e a cada 4 blocos, telhado em duas águas, faixa zebrada na soleira,
+faixa amarela no meio do piso e 4 luminárias. O portão é o Portão de Hangar normal (clique ou redstone abre).
+
 
 ## Aeronaves
 
@@ -172,6 +192,20 @@ de blocos (menu do Physics Mod → Blocks). Dá para criar regras próprias por 
 | 8 Portões de Hangar | 6 lingotes de ferro (2 linhas de 3) |
 | Radar | ferro em volta, bússola no topo central, redstone no centro |
 | Bomba de Combustível | ferro nas laterais, painel de vidro em cima, funil no meio, balde embaixo |
+| 8 Chapas Onduladas Cinza | `INI / INI`: lingotes de ferro com pepitas no meio |
+| 8 Chapas de outra cor | 8 chapas cinza em volta do corante (branco, verde = oliva, marrom = enferrujada) |
+| 8 Telhados de Chapa | 3 pepitas de ferro em cima de 3 lingotes |
+| 4 Escadas / 6 Lajes de Telhado | como as de pedra (ou cortador de pedras) |
+| 6 Vigas de Aço | 7 lingotes de ferro em "H" |
+| 8 Pisos de Hangar | 8 pedras lisas em volta do corante cinza (+ amarelo: 8 com faixa) |
+| 4 Faixas Zebradas | concreto amarelo e preto em xadrez 2 × 2 |
+| 2 Luminárias de Hangar | corrente em cima, lingote + pedra luminosa + lingote embaixo |
+| 8 Pisos de Heliponto | 8 concretos cinza em volta do corante verde (+ branco: 8 bordas) |
+| Canto e partes do H | **cortador de pedras** a partir da Borda de Heliponto |
+| Farol de Heliponto | lâmpada de redstone + vidro + lingote de ferro + corantes branco, verde e amarelo |
+| Planta de Hangar (Avião) | `IDI / BPB / ILI`: blocos de ferro, Portão de Hangar, corante azul, papel, pedra luminosa |
+| Planta de Hangar Pequeno | igual, com lingotes de ferro no lugar dos blocos |
+| Planta de Heliponto | `GCG / BPB / GCG`: Luz de Borda verde, concreto verde, corante azul, papel |
 | Motor de Aeronave | `IPI / RFR / IPI`: ferro, pistão, redstone, fornalha no centro |
 | Hélice | 4 tábuas em cruz com 1 lingote de ferro no meio |
 | Avião Monomotor | `WGW / IEI / WPW`: lã branca, vidro, ferro, motor no centro, hélice embaixo |
@@ -227,7 +261,8 @@ test/AeroportoGameTests          testes automáticos (portão, bomba, queda/pous
 
 Sobe um servidor de teste, monta os blocos num mundo vazio e confere o portão (por clique e por redstone), a bomba,
 a queda e o pouso sem piloto de cada aeronave, o abastecimento pela bomba (com o balde de lava voltando vazio)
-e o jogador desmontando o avião em poucos golpes. O voo pilotado roda no cliente do piloto e não entra nos testes.
+e o jogador desmontando o avião em poucos golpes, além das três plantas (montagem bloco a bloco, portão do hangar
+abrindo e recusa quando há algo no caminho). O voo pilotado roda no cliente do piloto e não entra nos testes.
 No jogo normal os testes ficam desligados. O abastecimento das aeronaves não entra nos testes, porque o
 Immersive Aircraft não roda no ambiente de desenvolvimento.
 

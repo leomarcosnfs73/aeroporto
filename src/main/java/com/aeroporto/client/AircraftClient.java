@@ -89,6 +89,7 @@ public final class AircraftClient {
             Minecraft mc = Minecraft.getInstance();
             if (hintTicks > 0) hintTicks--;
             CockpitAlarmSound.tick(mc);
+            BlueprintPreview.tick(mc);
             while (GEAR.consumeClick()) {
                 if (mc.player != null && mc.player.getVehicle() instanceof PlaneEntity plane && plane.getControllingPassenger() == mc.player) {
                     plane.toggleGear();

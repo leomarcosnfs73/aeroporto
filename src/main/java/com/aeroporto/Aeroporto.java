@@ -27,8 +27,12 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import com.aeroporto.blueprint.Blueprint;
+import com.aeroporto.blueprint.BlueprintItem;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -128,6 +132,34 @@ public class Aeroporto {
             () -> new FuelPumpBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                     .strength(2.5F, 6.0F).sound(SoundType.METAL).noOcclusion()));
 
+    // ---------- Hangar e heliponto ----------
+    public static final String[] CORRUGATED_COLORS = {"gray", "white", "olive", "rusty"};
+
+    static {
+        for (String c : CORRUGATED_COLORS) block("corrugated_metal_" + c, () -> new Block(metal()));
+    }
+
+    public static final RegistryObject<Block> HANGAR_ROOF = block("hangar_roof", () -> new Block(metal()));
+    public static final RegistryObject<StairBlock> HANGAR_ROOF_STAIRS = block("hangar_roof_stairs",
+            () -> new StairBlock(() -> HANGAR_ROOF.get().defaultBlockState(), metal()));
+    public static final RegistryObject<SlabBlock> HANGAR_ROOF_SLAB = block("hangar_roof_slab", () -> new SlabBlock(metal()));
+    public static final RegistryObject<RotatedPillarBlock> STEEL_BEAM = block("steel_beam",
+            () -> new RotatedPillarBlock(metal().strength(4.0F, 8.0F)));
+    public static final RegistryObject<Block> HANGAR_FLOOR = block("hangar_floor", () -> new Block(floor(MapColor.STONE)));
+    public static final RegistryObject<MarkingBlock> HANGAR_FLOOR_LINE = block("hangar_floor_line",
+            () -> new MarkingBlock(floor(MapColor.STONE)));
+    public static final RegistryObject<Block> HAZARD_STRIPES = block("hazard_stripes", () -> new Block(floor(MapColor.COLOR_YELLOW)));
+    public static final RegistryObject<LampBlock> HANGAR_LAMP = block("hangar_lamp",
+            () -> new LampBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0F)
+                    .sound(SoundType.LANTERN).noOcclusion().lightLevel(s -> 15), Block.box(4, 8, 4, 12, 16, 12)));
+    public static final RegistryObject<Block> HELIPAD_CONCRETE = block("helipad_concrete", () -> new Block(floor(MapColor.COLOR_GREEN)));
+    public static final RegistryObject<MarkingBlock> HELIPAD_EDGE = block("helipad_edge", () -> new MarkingBlock(floor(MapColor.COLOR_GREEN)));
+    public static final RegistryObject<MarkingBlock> HELIPAD_CORNER = block("helipad_corner", () -> new MarkingBlock(floor(MapColor.COLOR_GREEN)));
+    public static final RegistryObject<MarkingBlock> HELIPAD_H_SIDE = block("helipad_h_side", () -> new MarkingBlock(floor(MapColor.COLOR_GREEN)));
+    public static final RegistryObject<MarkingBlock> HELIPAD_H_CENTER = block("helipad_h_center", () -> new MarkingBlock(floor(MapColor.COLOR_GREEN)));
+    public static final RegistryObject<LampBlock> HELIPORT_BEACON = block("heliport_beacon",
+            () -> new LampBlock(light(13), Block.box(4, 0, 4, 12, 10, 12)));
+
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<RadarBlockEntity>> RADAR_BE = BLOCK_ENTITIES.register("radar",
             () -> BlockEntityType.Builder.of(RadarBlockEntity::new, RADAR.get()).build(null));
@@ -155,6 +187,13 @@ public class Aeroporto {
             () -> new AircraftItem(HELICOPTER, "helicopter", new Item.Properties().stacksTo(1)));
     public static final RegistryObject<AircraftItem> DRONE_ITEM = item("drone",
             () -> new AircraftItem(DRONE, "drone", new Item.Properties().stacksTo(1)));
+
+    public static final RegistryObject<BlueprintItem> BLUEPRINT_HANGAR = item("blueprint_hangar",
+            () -> new BlueprintItem(Blueprint.HANGAR, new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<BlueprintItem> BLUEPRINT_SMALL_HANGAR = item("blueprint_small_hangar",
+            () -> new BlueprintItem(Blueprint.SMALL_HANGAR, new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<BlueprintItem> BLUEPRINT_HELIPAD = item("blueprint_helipad",
+            () -> new BlueprintItem(Blueprint.HELIPAD, new Item.Properties().stacksTo(16)));
 
     public static final RegistryObject<CreativeModeTab> TAB = CREATIVE_TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.aeroporto"))
@@ -204,6 +243,15 @@ public class Aeroporto {
     private static BlockBehaviour.Properties asphalt() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASEDRUM)
                 .strength(1.5F, 6.0F).sound(SoundType.STONE);
+    }
+
+    private static BlockBehaviour.Properties metal() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL);
+    }
+
+    private static BlockBehaviour.Properties floor(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).instrument(NoteBlockInstrument.BASEDRUM)
+                .strength(1.8F, 6.0F).sound(SoundType.STONE);
     }
 
     private static BlockBehaviour.Properties light(int level) {

@@ -371,6 +371,78 @@ public class AeroportoGameTests {
         });
     }
 
+    /** Chão de pedra em y = 0 e 1 na área de 16 × 16; as plantas assentam em y = 1. */
+    private static BlockPos blueprintGround(GameTestHelper h) {
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
+            h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+            h.setBlock(new BlockPos(x, 1, z), Blocks.GRASS_BLOCK);
+        }
+        h.setBlock(new BlockPos(8, 2, 6), Blocks.GRASS);                 // grama alta some sozinha
+        return h.absolutePos(new BlockPos(8, 1, 1));
+    }
+
+    /** Monta a planta e confere bloco a bloco com o plano. */
+    private static com.aeroporto.blueprint.Blueprint.Plan buildsAsPlanned(GameTestHelper h, com.aeroporto.blueprint.Blueprint bp) {
+        BlockPos origin = blueprintGround(h);
+        List<BlockPos> blocked = bp.build(h.getLevel(), origin, Direction.SOUTH, null);
+        if (!blocked.isEmpty()) h.fail(bp + ": bloqueado em " + blocked.get(0));
+        var plan = bp.plan(origin, Direction.SOUTH);
+        plan.blocks().forEach((pos, state) -> {
+            if (h.getLevel().getBlockState(pos) != state) h.fail(bp + ": " + pos + " deveria ser " + state);
+        });
+        return plan;
+    }
+
+    /** Hangar do avião: monta inteiro, cabe a envergadura (vão de 11) e o portão montado abre. */
+    @GameTest(template = "empty16", timeoutTicks = 300)
+    public static void hangarBlueprint(GameTestHelper h) {
+        var plan = buildsAsPlanned(h, com.aeroporto.blueprint.Blueprint.HANGAR);
+        BlockPos door = plan.at(0, 3, 0);
+        if (!(h.getLevel().getBlockState(door).getBlock() instanceof HangarDoorBlock)) h.fail("sem portão na entrada");
+        for (int x = -5; x <= 5; x++) for (int y = 1; y <= 4; y++) {
+            if (!h.getLevel().getBlockState(plan.at(x, y, 5)).isAir()) h.fail("vão interno obstruído em x=" + x + " y=" + y);
+        }
+        if (!h.getLevel().getBlockState(plan.at(4, 7, 4)).is(Aeroporto.HANGAR_LAMP.get())) h.fail("sem luminária");
+        HangarDoorScheduler.start(h.getLevel(), door, true);
+        h.succeedWhen(() -> {
+            BlockState s = h.getLevel().getBlockState(plan.at(0, 1, 0));
+            if (!s.getValue(HangarDoorBlock.OPEN)) h.fail("portão não abriu");
+        });
+    }
+
+    @GameTest(template = "empty16")
+    public static void smallHangarBlueprint(GameTestHelper h) {
+        var plan = buildsAsPlanned(h, com.aeroporto.blueprint.Blueprint.SMALL_HANGAR);
+        for (int x = -3; x <= 3; x++) {
+            if (!h.getLevel().getBlockState(plan.at(x, 3, 4)).isAir()) h.fail("vão do rotor obstruído em x=" + x);
+        }
+        h.succeed();
+    }
+
+    /** Heliponto: H no centro, borda com as faixas para fora e farol no canto. */
+    @GameTest(template = "empty16")
+    public static void helipadBlueprint(GameTestHelper h) {
+        var plan = buildsAsPlanned(h, com.aeroporto.blueprint.Blueprint.HELIPAD);
+        if (!h.getLevel().getBlockState(plan.at(0, 0, 4)).is(Aeroporto.HELIPAD_H_CENTER.get())) h.fail("sem centro do H");
+        BlockState edge = h.getLevel().getBlockState(plan.at(0, 0, 8).offset(0, 0, 0));
+        if (!edge.is(Aeroporto.HELIPAD_EDGE.get()) || edge.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING) != Direction.SOUTH) {
+            h.fail("borda do fundo não aponta para fora: " + edge);
+        }
+        if (!h.getLevel().getBlockState(plan.at(4, 1, 8)).is(Aeroporto.HELIPORT_BEACON.get())) h.fail("sem farol");
+        h.succeed();
+    }
+
+    /** Algo construído no caminho: não monta nada e aponta o bloco. */
+    @GameTest(template = "empty16")
+    public static void blueprintRefusesObstacle(GameTestHelper h) {
+        BlockPos origin = blueprintGround(h);
+        h.setBlock(new BlockPos(8, 3, 6), Blocks.COBBLESTONE);
+        List<BlockPos> blocked = com.aeroporto.blueprint.Blueprint.HANGAR.build(h.getLevel(), origin, Direction.SOUTH, null);
+        if (blocked.size() != 1 || !blocked.get(0).equals(h.absolutePos(new BlockPos(8, 3, 6)))) h.fail("obstáculo não apontado: " + blocked);
+        h.assertBlockPresent(Blocks.GRASS_BLOCK, new BlockPos(8, 1, 6));
+        h.succeed();
+    }
+
     /** Toda aeronave nova sai com uma pintura válida. */
     @GameTest(template = "empty8")
     public static void aircraftGetsPalette(GameTestHelper h) {

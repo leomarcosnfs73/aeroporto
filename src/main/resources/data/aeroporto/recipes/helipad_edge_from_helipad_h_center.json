@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "aeroporto:helipad_h_center"
+  },
+  "result": "aeroporto:helipad_edge",
+  "count": 1
+}

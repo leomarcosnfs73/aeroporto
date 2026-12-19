@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GCG",
+    "BPB",
+    "GCG"
+  ],
+  "key": {
+    "G": {
+      "item": "aeroporto:edge_light_green"
+    },
+    "C": {
+      "item": "minecraft:green_concrete"
+    },
+    "B": {
+      "item": "minecraft:blue_dye"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    }
+  },
+  "result": {
+    "item": "aeroporto:blueprint_helipad",
+    "count": 1
+  }
+}

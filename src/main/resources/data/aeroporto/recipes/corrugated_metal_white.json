@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "MMM",
+    "MDM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "aeroporto:corrugated_metal_gray"
+    },
+    "D": {
+      "item": "minecraft:white_dye"
+    }
+  },
+  "result": {
+    "item": "aeroporto:corrugated_metal_white",
+    "count": 8
+  }
+}

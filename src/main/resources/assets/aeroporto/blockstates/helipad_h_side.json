@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aeroporto:block/helipad_h_side"
+    },
+    "facing=east": {
+      "model": "aeroporto:block/helipad_h_side",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "aeroporto:block/helipad_h_side",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "aeroporto:block/helipad_h_side",
+      "y": 270
+    }
+  }
+}

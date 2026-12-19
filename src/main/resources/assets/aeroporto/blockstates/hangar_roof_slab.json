@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "aeroporto:block/hangar_roof_slab"
+    },
+    "type=top": {
+      "model": "aeroporto:block/hangar_roof_slab_top"
+    },
+    "type=double": {
+      "model": "aeroporto:block/hangar_roof"
+    }
+  }
+}

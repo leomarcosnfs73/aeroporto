@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "aeroporto:block/steel_beam"
+    },
+    "axis=z": {
+      "model": "aeroporto:block/steel_beam",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "aeroporto:block/steel_beam",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "aeroporto:hangar_roof"
+    }
+  },
+  "result": {
+    "item": "aeroporto:hangar_roof_slab",
+    "count": 6
+  }
+}

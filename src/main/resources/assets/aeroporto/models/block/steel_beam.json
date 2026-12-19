@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "aeroporto:block/steel_beam_end",
+    "side": "aeroporto:block/steel_beam"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "aeroporto:block/helipad_corner",
+    "bottom": "aeroporto:block/helipad_concrete",
+    "side": "aeroporto:block/helipad_concrete",
+    "particle": "aeroporto:block/helipad_concrete"
+  }
+}

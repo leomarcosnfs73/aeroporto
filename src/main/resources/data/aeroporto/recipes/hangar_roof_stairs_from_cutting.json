@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "aeroporto:hangar_roof"
+  },
+  "result": "aeroporto:hangar_roof_stairs",
+  "count": 1
+}

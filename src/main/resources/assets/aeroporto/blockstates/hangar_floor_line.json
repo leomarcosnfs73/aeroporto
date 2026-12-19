@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aeroporto:block/hangar_floor_line"
+    },
+    "facing=east": {
+      "model": "aeroporto:block/hangar_floor_line",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "aeroporto:block/hangar_floor_line",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "aeroporto:block/hangar_floor_line",
+      "y": 270
+    }
+  }
+}

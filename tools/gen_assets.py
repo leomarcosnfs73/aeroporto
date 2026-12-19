@@ -683,6 +683,220 @@ def model_elements_radar_item():
             el([6, 25, 4], [10, 29, 9], '#dark')]
 
 
+
+# ---------------------------------------------------------------- hangar e heliponto
+CORRUGATED = {'gray': (150, 154, 158), 'white': (218, 220, 218), 'olive': (96, 108, 70), 'rusty': (150, 154, 158)}
+HELIPAD = (70, 90, 76)
+EPOXY = (146, 150, 150)
+HANGAR_BLOCKS = (['corrugated_metal_' + c for c in CORRUGATED] +
+                 ['hangar_roof', 'hangar_roof_stairs', 'hangar_roof_slab', 'steel_beam',
+                  'hangar_floor', 'hangar_floor_line', 'hazard_stripes', 'hangar_lamp',
+                  'helipad_concrete', 'helipad_edge', 'helipad_corner', 'helipad_h_side', 'helipad_h_center',
+                  'heliport_beacon'])
+BLUEPRINTS = {'hangar': (36, 110, 190), 'small_hangar': (40, 128, 170), 'helipad': (34, 120, 120)}
+
+
+def corrugated(base, seed, rust=False, horizontal=False):
+    """Chapa ondulada: nervuras de 4 px (claro, médio, sombra, médio)."""
+    img = noise(base, 4, seed)
+    px = img.load()
+    r = random.Random(seed)
+    blotches = [(r.randrange(16), r.randrange(16), r.uniform(2, 4.5)) for _ in range(5)] if rust else []
+    for y in range(16):
+        for x in range(16):
+            c = px[x, y]
+            f = (1.16, 1.0, 0.74, 0.92)[(y if horizontal else x) % 4]
+            c = [c[i] * f for i in range(3)]
+            for bx, by, rad in blotches:
+                d = math.hypot(x - bx, y - by)
+                if d < rad:
+                    k = 1 - d / rad
+                    c = [c[0] * (1 - k) + 150 * k, c[1] * (1 - k) + 76 * k, c[2] * (1 - k) + 34 * k]
+            if rust and (x * 7 + y * 3) % 11 == 0 and y > 9:          # escorrido de ferrugem
+                c = [c[0] * 0.8 + 30, c[1] * 0.8 + 10, c[2] * 0.7]
+            px[x, y] = tuple(clamp(v) for v in c) + (255,)
+    return img
+
+
+def painted_on(base_img, mask, color):
+    img = base_img.copy()
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            if mask(x, y):
+                c = px[x, y]
+                px[x, y] = tuple(clamp(color[i] + (c[i] - 128) * 0.12) for i in range(3)) + (255,)
+    return img
+
+
+def gen_hangar_textures():
+    for i, (c, base) in enumerate(CORRUGATED.items()):
+        save('corrugated_metal_' + c, corrugated(base, 700 + i, rust=c == 'rusty'))
+    save('hangar_roof', corrugated((120, 126, 134), 710, horizontal=False))
+    # Viga em I: lateral com as abas escuras nas bordas; topo mostra o perfil "I".
+    side = noise((70, 84, 104), 3, 711)
+    px = side.load()
+    for y in range(16):
+        for x in (0, 1, 14, 15):
+            px[x, y] = (46, 56, 70, 255)
+        if y % 8 == 3:
+            for x in (5, 10):
+                px[x, y] = (120, 128, 140, 255)                 # rebites
+    save('steel_beam', side)
+    end = noise((40, 42, 46), 2, 712)
+    px = end.load()
+    for y in range(16):
+        for x in range(16):
+            if y in (1, 2, 13, 14) and 1 <= x <= 14 or 7 <= x <= 8 and 1 <= y <= 14:
+                px[x, y] = (84, 98, 118, 255)
+    save('steel_beam_end', end)
+    floor = noise(EPOXY, 2, 713)
+    save('hangar_floor', floor)
+    save('hangar_floor_line', painted_on(floor, lambda x, y: 6 <= x <= 9, YELLOW))
+    hz = new_img()
+    px = hz.load()
+    for y in range(16):
+        for x in range(16):
+            px[x, y] = (232, 182, 20, 255) if ((x + y) // 4) % 2 == 0 else (28, 28, 30, 255)
+    save('hazard_stripes', hz)
+    save('hangar_lamp_lens', lens((255, 244, 214)))
+    # Heliponto: concreto esverdeado, borda e "H" brancos.
+    pad = noise(HELIPAD, 4, 714, specks=0.05)
+    save('helipad_concrete', pad)
+    save('helipad_edge', painted_on(pad, lambda x, y: y <= 3, WHITE))
+    save('helipad_corner', painted_on(pad, lambda x, y: y <= 3 or x <= 3, WHITE))
+    save('helipad_h_side', painted_on(pad, lambda x, y: x >= 6, WHITE))
+    save('helipad_h_center', painted_on(pad, lambda x, y: 5 <= y <= 10, WHITE))
+    # Farol de heliponto: branco, verde e amarelo em sequência (padrão de heliponto).
+    off, w, g, yl = lens((70, 74, 70), 0.9), lens((255, 255, 255)), lens((60, 255, 90)), lens((255, 210, 40))
+    save('heliport_beacon', strip([off, w, g, yl]), {'frames': [
+        {'index': 1, 'time': 3}, {'index': 0, 'time': 3}, {'index': 2, 'time': 3}, {'index': 0, 'time': 3},
+        {'index': 3, 'time': 3}, {'index': 0, 'time': 25}]})
+
+
+STAIRS_Y = {'east': 0, 'south': 90, 'west': 180, 'north': 270}
+
+
+def stairs_blockstate(name, straight, inner, outer):
+    variants = {}
+    for facing, base in STAIRS_Y.items():
+        for half in ('bottom', 'top'):
+            for shape in ('straight', 'inner_left', 'inner_right', 'outer_left', 'outer_right'):
+                m = straight if shape == 'straight' else inner if shape.startswith('inner') else outer
+                y = base
+                if half == 'bottom' and shape.endswith('left'):
+                    y -= 90
+                if half == 'top' and shape.endswith('right'):
+                    y += 90
+                v = {'model': f'{MOD}:block/{m}'}
+                if half == 'top':
+                    v['x'] = 180
+                if y % 360:
+                    v['y'] = y % 360
+                if 'x' in v or 'y' in v:
+                    v['uvlock'] = True
+                variants[f'facing={facing},half={half},shape={shape}'] = v
+    blockstate(name, {'variants': variants})
+
+
+def gen_hangar_models():
+    for n in ['corrugated_metal_' + c for c in CORRUGATED] + ['hangar_roof', 'hangar_floor', 'hazard_stripes',
+                                                            'helipad_concrete']:
+        model(n, {'parent': 'minecraft:block/cube_all', 'textures': {'all': t(n)}})
+        simple(n)
+        item_model(n, f'{MOD}:block/{n}')
+    tx = {'bottom': t('hangar_roof'), 'top': t('hangar_roof'), 'side': t('hangar_roof')}
+    for kind in ('stairs', 'inner_stairs', 'outer_stairs'):
+        model('hangar_roof_' + kind, {'parent': f'minecraft:block/{kind}', 'textures': tx})
+    stairs_blockstate('hangar_roof_stairs', 'hangar_roof_stairs', 'hangar_roof_inner_stairs', 'hangar_roof_outer_stairs')
+    item_model('hangar_roof_stairs', f'{MOD}:block/hangar_roof_stairs')
+    model('hangar_roof_slab', {'parent': 'minecraft:block/slab', 'textures': tx})
+    model('hangar_roof_slab_top', {'parent': 'minecraft:block/slab_top', 'textures': tx})
+    blockstate('hangar_roof_slab', {'variants': {
+        'type=bottom': {'model': f'{MOD}:block/hangar_roof_slab'},
+        'type=top': {'model': f'{MOD}:block/hangar_roof_slab_top'},
+        'type=double': {'model': f'{MOD}:block/hangar_roof'}}})
+    item_model('hangar_roof_slab', f'{MOD}:block/hangar_roof_slab')
+    model('steel_beam', {'parent': 'minecraft:block/cube_column',
+                         'textures': {'end': t('steel_beam_end'), 'side': t('steel_beam')}})
+    blockstate('steel_beam', {'variants': {
+        'axis=y': {'model': f'{MOD}:block/steel_beam'},
+        'axis=z': {'model': f'{MOD}:block/steel_beam', 'x': 90},
+        'axis=x': {'model': f'{MOD}:block/steel_beam', 'x': 90, 'y': 90}}})
+    item_model('steel_beam', f'{MOD}:block/steel_beam')
+    for n, side in (('hangar_floor_line', 'hangar_floor'), ('helipad_edge', 'helipad_concrete'),
+                    ('helipad_corner', 'helipad_concrete'), ('helipad_h_side', 'helipad_concrete'),
+                    ('helipad_h_center', 'helipad_concrete')):
+        model(n, {'parent': 'minecraft:block/cube_bottom_top',
+                  'textures': {'top': t(n), 'bottom': t(side), 'side': t(side), 'particle': t(side)}})
+        blockstate(n, facing_variants(lambda n=n: n))
+        item_model(n, f'{MOD}:block/{n}')
+    model('hangar_lamp', {
+        'parent': 'minecraft:block/block',
+        'textures': {'particle': t('metal_dark'), 'metal': t('metal_dark'), 'lens': t('hangar_lamp_lens')},
+        'elements': [
+            el([7.5, 12, 7.5], [8.5, 16, 8.5], '#metal'),
+            el([4, 9, 4], [12, 12, 12], '#metal', faces={'down': '#lens'}),
+            el([5, 8.5, 5], [11, 9, 11], '#lens', glow=True)]})
+    simple('hangar_lamp')
+    item_model('hangar_lamp', f'{MOD}:block/hangar_lamp')
+    model('heliport_beacon', {
+        'parent': 'minecraft:block/block',
+        'textures': {'particle': t('metal_dark'), 'metal': t('metal_dark'), 'lens': t('heliport_beacon')},
+        'elements': [
+            el([4, 0, 4], [12, 3, 12], '#metal'),
+            el([5, 3, 5], [11, 9, 11], '#lens', glow=True),
+            el([6, 9, 6], [10, 10, 10], '#metal')]})
+    simple('heliport_beacon')
+    item_model('heliport_beacon', f'{MOD}:block/heliport_beacon')
+
+
+def gen_blueprint_icons():
+    """Plantas: papel azul enrolado com o desenho da construção em branco."""
+    from PIL import Image
+    folder = os.path.join(ASSETS, 'textures', 'item')
+    os.makedirs(folder, exist_ok=True)
+    for name, base in BLUEPRINTS.items():
+        img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+        px = img.load()
+        r = random.Random(name)
+        for y in range(2, 14):
+            for x in range(1, 15):
+                v = r.randint(-6, 6)
+                px[x, y] = (clamp(base[0] + v), clamp(base[1] + v), clamp(base[2] + v), 255)
+        for x in range(1, 15):                                     # rolos nas pontas
+            px[x, 1] = px[x, 14] = (220, 214, 190, 255)
+            px[x, 2] = px[x, 13] = (170, 164, 140, 255)
+        line = (236, 242, 250, 255)
+        if name == 'helipad':
+            for y in range(4, 12):
+                px[3, y] = px[12, y] = line
+                px[6, y] = px[9, y] = line if y not in (4, 11) else px[6, y]
+            for x in range(3, 13):
+                px[x, 4] = px[x, 11] = line
+            for x in range(6, 10):
+                px[x, 8] = line
+            for y in range(6, 11):
+                px[6, y] = px[9, y] = line
+        else:
+            top = 5 if name == 'hangar' else 6
+            for i in range(0, 5):                                  # telhado em duas águas
+                px[7 - i, top - (0 if i < 2 else 0) + i // 2] = line
+                px[8 + i, top + i // 2] = line
+            for y in range(top + 2, 12):
+                px[3, y] = px[12, y] = line
+            for x in range(3, 13):
+                px[x, 11] = line
+            for y in range(top + 4, 12):                           # portão
+                for x in (5, 10):
+                    px[x, y] = line
+            for x in range(5, 11):
+                px[x, top + 4] = line
+        img.save(os.path.join(folder, 'blueprint_' + name + '.png'))
+        write_json(os.path.join(ASSETS, 'models', 'item', 'blueprint_' + name + '.json'),
+                   {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{MOD}:item/blueprint_{name}'}})
+
+
 # ---------------------------------------------------------------- aeronaves
 # Modelos em models/aircraft/ (carregados como modelos adicionais e desenhados pelo AircraftRenderer).
 # Convenção: x e z centrados em 8, nariz para +z, 1 px do modelo = escala/16 bloco (escala em AircraftSpec).
@@ -1069,6 +1283,7 @@ def all_block_names():
     names += ['edge_light_' + c for c in LIGHT_COLORS]
     names += ['approach_light', 'rotating_beacon', 'obstruction_light', 'taxiway_sign', 'windsock', 'traffic_cone']
     names += ['hangar_door', 'radar', 'fuel_pump']
+    names += HANGAR_BLOCKS
     return names
 
 
@@ -1088,10 +1303,11 @@ def gen_data():
     mc_tags = os.path.join(BASE, 'data', 'minecraft', 'tags', 'blocks')
     write_json(os.path.join(mc_tags, 'mineable', 'pickaxe.json'),
                {'replace': False, 'values': [f'{MOD}:{n}' for n in names if n != 'traffic_cone']})
-    write_json(os.path.join(mc_tags, 'slabs.json'),
-               {'replace': False, 'values': [f'{MOD}:asphalt_slab', f'{MOD}:asphalt_worn_slab']})
-    write_json(os.path.join(BASE, 'data', 'minecraft', 'tags', 'items', 'slabs.json'),
-               {'replace': False, 'values': [f'{MOD}:asphalt_slab', f'{MOD}:asphalt_worn_slab']})
+    slabs = [f'{MOD}:asphalt_slab', f'{MOD}:asphalt_worn_slab', f'{MOD}:hangar_roof_slab']
+    for kind in ('blocks', 'items'):
+        tags = os.path.join(BASE, 'data', 'minecraft', 'tags', kind)
+        write_json(os.path.join(tags, 'slabs.json'), {'replace': False, 'values': slabs})
+        write_json(os.path.join(tags, 'stairs.json'), {'replace': False, 'values': [f'{MOD}:hangar_roof_stairs']})
 
     rec = os.path.join(DATA, 'recipes')
     if os.path.isdir(rec):
@@ -1145,6 +1361,36 @@ def gen_data():
     shaped('hangar_door', ['III', 'III'], {'I': 'iron_ingot'}, 'hangar_door', 8)
     shaped('radar', ['ICI', 'IRI', 'III'], {'I': 'iron_ingot', 'C': 'compass', 'R': 'redstone'}, 'radar')
     shaped('fuel_pump', ['IGI', 'IHI', 'IBI'], {'I': 'iron_ingot', 'G': 'glass_pane', 'H': 'hopper', 'B': 'bucket'}, 'fuel_pump')
+    # Hangar e heliponto
+    shaped('corrugated_metal_gray', ['INI', 'INI'], {'I': 'iron_ingot', 'N': 'iron_nugget'}, 'corrugated_metal_gray', 8)
+    for c, dye in (('white', 'white_dye'), ('olive', 'green_dye'), ('rusty', 'brown_dye')):
+        shaped('corrugated_metal_' + c, ['MMM', 'MDM', 'MMM'], {'M': m + 'corrugated_metal_gray', 'D': dye},
+               'corrugated_metal_' + c, 8)
+    shaped('hangar_roof', ['NNN', 'III'], {'I': 'iron_ingot', 'N': 'iron_nugget'}, 'hangar_roof', 8)
+    shaped('hangar_roof_stairs', ['R  ', 'RR ', 'RRR'], {'R': m + 'hangar_roof'}, 'hangar_roof_stairs', 4)
+    shaped('hangar_roof_slab', ['RRR'], {'R': m + 'hangar_roof'}, 'hangar_roof_slab', 6)
+    cut('hangar_roof_stairs_from_cutting', 'hangar_roof', 'hangar_roof_stairs')
+    cut('hangar_roof_slab_from_cutting', 'hangar_roof', 'hangar_roof_slab', 2)
+    shaped('steel_beam', ['I I', 'III', 'I I'], {'I': 'iron_ingot'}, 'steel_beam', 6)
+    shaped('hangar_floor', ['SSS', 'SDS', 'SSS'], {'S': 'smooth_stone', 'D': 'gray_dye'}, 'hangar_floor', 8)
+    shaped('hangar_floor_line', ['FFF', 'FDF', 'FFF'], {'F': m + 'hangar_floor', 'D': 'yellow_dye'}, 'hangar_floor_line', 8)
+    shaped('hazard_stripes', ['YB', 'BY'], {'Y': 'yellow_concrete', 'B': 'black_concrete'}, 'hazard_stripes', 4)
+    shaped('hangar_lamp', [' C ', 'IGI'], {'C': 'chain', 'I': 'iron_ingot', 'G': 'glowstone'}, 'hangar_lamp', 2)
+    shaped('helipad_concrete', ['CCC', 'CDC', 'CCC'], {'C': 'gray_concrete', 'D': 'green_dye'}, 'helipad_concrete', 8)
+    shaped('helipad_edge', ['CCC', 'CDC', 'CCC'], {'C': m + 'helipad_concrete', 'D': 'white_dye'}, 'helipad_edge', 8)
+    for n in ('helipad_corner', 'helipad_h_side', 'helipad_h_center'):
+        cut(n, 'helipad_edge', n)
+        cut('helipad_edge_from_' + n, n, 'helipad_edge')
+    shapeless('heliport_beacon', ['redstone_lamp', 'glass', 'iron_ingot', 'white_dye', 'green_dye', 'yellow_dye'],
+              'heliport_beacon')
+    # Plantas: montam a construção inteira (o material já vai na receita).
+    shaped('blueprint_hangar', ['IDI', 'BPB', 'ILI'], {'I': 'iron_block', 'D': m + 'hangar_door', 'B': 'blue_dye',
+                                                       'P': 'paper', 'L': 'glowstone'}, 'blueprint_hangar')
+    shaped('blueprint_small_hangar', ['IDI', 'BPB', 'ILI'], {'I': 'iron_ingot', 'D': m + 'hangar_door',
+                                                             'B': 'blue_dye', 'P': 'paper', 'L': 'glowstone'},
+           'blueprint_small_hangar')
+    shaped('blueprint_helipad', ['GCG', 'BPB', 'GCG'], {'G': m + 'edge_light_green', 'C': 'green_concrete',
+                                                        'B': 'blue_dye', 'P': 'paper'}, 'blueprint_helipad')
     # Aeronaves
     shaped('aircraft_engine', ['IPI', 'RFR', 'IPI'], {'I': 'iron_ingot', 'P': 'piston', 'R': 'redstone', 'F': 'furnace'},
            'aircraft_engine')
@@ -1158,7 +1404,7 @@ def gen_data():
 
 # ---------------------------------------------------------------- traduções
 def gen_lang():
-    pt, en = {'itemGroup.aeroporto': 'Aeroporto'}, {'itemGroup.aeroporto': 'Airport'}
+    pt, en = {'itemGroup.aeroporto': 'LCS Aeroporto'}, {'itemGroup.aeroporto': 'LCS Aeroporto'}
 
     def name(n, p, e):
         pt[f'block.{MOD}.{n}'] = p
@@ -1199,6 +1445,48 @@ def gen_lang():
     name('hangar_door', 'Portão de Hangar', 'Hangar Door')
     name('radar', 'Radar de Aeródromo', 'Aerodrome Radar')
     name('fuel_pump', 'Bomba de Combustível', 'Fuel Pump')
+    for c, (p, e) in {'gray': ('Cinza', 'Gray'), 'white': ('Branca', 'White'), 'olive': ('Verde-Oliva', 'Olive'),
+                      'rusty': ('Enferrujada', 'Rusty')}.items():
+        name('corrugated_metal_' + c, f'Chapa Ondulada {p}', f'{e} Corrugated Metal')
+    name('hangar_roof', 'Telhado de Chapa', 'Metal Roofing')
+    name('hangar_roof_stairs', 'Escada de Telhado de Chapa', 'Metal Roofing Stairs')
+    name('hangar_roof_slab', 'Laje de Telhado de Chapa', 'Metal Roofing Slab')
+    name('steel_beam', 'Viga de Aço', 'Steel I-Beam')
+    name('hangar_floor', 'Piso de Hangar', 'Hangar Floor')
+    name('hangar_floor_line', 'Piso de Hangar com Faixa Amarela', 'Hangar Floor with Yellow Line')
+    name('hazard_stripes', 'Faixa Zebrada', 'Hazard Stripes')
+    name('hangar_lamp', 'Luminária de Hangar', 'Hangar Lamp')
+    name('helipad_concrete', 'Piso de Heliponto', 'Helipad Concrete')
+    name('helipad_edge', 'Borda de Heliponto', 'Helipad Edge')
+    name('helipad_corner', 'Canto de Heliponto', 'Helipad Corner')
+    name('helipad_h_side', 'Lateral do H de Heliponto', 'Helipad H Side')
+    name('helipad_h_center', 'Centro do H de Heliponto', 'Helipad H Center')
+    name('heliport_beacon', 'Farol de Heliponto', 'Heliport Beacon')
+    bp = {'hangar': ('Planta de Hangar (Avião)', 'Hangar Blueprint (Plane)',
+                     'Cabe o avião (asa de 7 blocos).', 'Fits the plane (7-block wingspan).'),
+          'small_hangar': ('Planta de Hangar Pequeno', 'Small Hangar Blueprint',
+                           'Cabe o helicóptero ou o drone.', 'Fits the helicopter or the drone.'),
+          'helipad': ('Planta de Heliponto', 'Helipad Blueprint',
+                      'Área de pouso 9×9 com H, luzes verdes e farol.', '9×9 landing area with H, green lights and beacon.')}
+    for k, (p, e, fp, fe) in bp.items():
+        pt[f'item.{MOD}.blueprint_{k}'], en[f'item.{MOD}.blueprint_{k}'] = p, e
+        pt[f'aeroporto.blueprint.{k}.fits'], en[f'aeroporto.blueprint.{k}.fits'] = fp, fe
+    pt.update({
+        'aeroporto.blueprint.size': 'Ocupa %s de largura × %s de fundo × %s de altura.',
+        'aeroporto.blueprint.tip1': 'Clique no chão: monta à sua frente, com a entrada virada para você.',
+        'aeroporto.blueprint.tip2': 'Segurando, o contorno aparece no chão (amarelo = entrada).',
+        'aeroporto.blueprint.tip3': 'Precisa do espaço livre; grama, flores e folhas saem sozinhas.',
+        'aeroporto.blueprint.blocked': '%s bloco(s) no caminho, marcados com partículas (o primeiro em %s, %s, %s).',
+        'aeroporto.blueprint.built': 'Construção montada!',
+    })
+    en.update({
+        'aeroporto.blueprint.size': 'Takes %s wide × %s deep × %s high.',
+        'aeroporto.blueprint.tip1': 'Click the ground: builds in front of you, entrance facing you.',
+        'aeroporto.blueprint.tip2': 'While held, the outline shows on the ground (yellow = entrance).',
+        'aeroporto.blueprint.tip3': 'Needs clear space; grass, flowers and leaves are removed.',
+        'aeroporto.blueprint.blocked': '%s block(s) in the way, marked with particles (first at %s, %s, %s).',
+        'aeroporto.blueprint.built': 'Built!',
+    })
 
     for n, p_, e in (('plane', 'Avião Monomotor', 'Single-Engine Plane'), ('helicopter', 'Helicóptero', 'Helicopter'),
                      ('drone', 'Drone de Carga', 'Cargo Drone')):
@@ -1217,7 +1505,7 @@ def gen_lang():
             'roll_left': ('Rolar / inclinar à esquerda', 'Roll / tilt left'),
             'roll_right': ('Rolar / inclinar à direita', 'Roll / tilt right'),
             'gear': ('Trem de pouso', 'Landing gear')}
-    pt['key.categories.aeroporto'], en['key.categories.aeroporto'] = 'Aeroporto: aeronaves', 'Airport: aircraft'
+    pt['key.categories.aeroporto'], en['key.categories.aeroporto'] = 'LCS Aeroporto: aeronaves', 'LCS Aeroporto: aircraft'
     for k, (p_, e) in keys.items():
         pt[f'key.{MOD}.{k}'], en[f'key.{MOD}.{k}'] = p_, e
     pt.update({
@@ -1319,6 +1607,9 @@ if __name__ == '__main__':
     gen_sign_models()
     gen_structure_textures()
     gen_structure_models()
+    gen_hangar_textures()
+    gen_hangar_models()
+    gen_blueprint_icons()
     gen_aircraft_textures()
     gen_palette_textures()
     gen_aircraft_models()

@@ -34,7 +34,7 @@ public final class ShaderPackCompat {
         StringBuilder yellowSigns = new StringBuilder();
         for (int i = 0; i <= 12; i++) yellowSigns.append(NS).append("taxiway_sign:symbol=").append(i).append(' ');
         // Luzes brancas
-        ENTRIES.put("21000", NS + "edge_light_white " + NS + "approach_light " + NS + "rotating_beacon");
+        ENTRIES.put("21000", NS + "edge_light_white " + NS + "approach_light " + NS + "rotating_beacon " + NS + "hangar_lamp " + NS + "heliport_beacon");
         // Vermelhas (inclui a placa PARE)
         ENTRIES.put("21004", NS + "edge_light_red " + NS + "obstruction_light " + NS + "taxiway_sign:symbol=13");
         // Amarelas (placas de posição e direção)
