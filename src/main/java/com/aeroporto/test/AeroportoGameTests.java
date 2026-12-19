@@ -264,6 +264,26 @@ public class AeroportoGameTests {
                 .thenSucceed();
     }
 
+    /** Indo para terreno que ainda não carregou, a aeronave espera parada em vez de entrar no vazio. */
+    @GameTest(template = "empty8")
+    public static void aircraftWaitsForUnloadedTerrain(GameTestHelper h) {
+        floor(h);
+        AircraftEntity plane = h.spawn(Aeroporto.PLANE.get(), new BlockPos(4, 3, 4));
+        plane.setNoGravity(true);
+        Vec3 start = plane.position();
+        plane.setDeltaMovement(800, 0, 0);          // daqui a 8 ticks estaria a milhares de blocos: chunk não carregado
+        h.runAfterDelay(3, () -> {
+            if (!plane.isWaitingForTerrain()) h.fail("não esperou o terreno carregar");
+            if (plane.position().distanceTo(start) > 0.01) h.fail("andou para o terreno não carregado");
+            plane.setDeltaMovement(0, 0, 0);
+            h.runAfterDelay(1, () -> {
+                // ainda segura a velocidade que tinha até o terreno chegar
+                if (!plane.isWaitingForTerrain()) h.fail("soltou antes do terreno carregar");
+                h.succeed();
+            });
+        });
+    }
+
     /** Toda aeronave nova sai com uma pintura válida. */
     @GameTest(template = "empty8")
     public static void aircraftGetsPalette(GameTestHelper h) {

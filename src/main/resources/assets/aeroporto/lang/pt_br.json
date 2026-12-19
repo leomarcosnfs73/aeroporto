@@ -100,6 +100,7 @@
   "aeroporto.hud.gear_down": "Trem baixado",
   "aeroporto.hud.gear_up": "Trem recolhido",
   "aeroporto.hud.stall": "ESTOL!",
+  "aeroporto.hud.waiting_terrain": "Aguardando o terreno à frente carregar…",
   "aeroporto.hud.vertical": "Vertical %s m/s",
   "aeroporto.hud.no_fuel": "Sem combustível!",
   "aeroporto.hud.hint_plane": "W/S potência · A/D leme · %1$s/%2$s nariz · %3$s/%4$s rolar · %5$s trem · %6$s sai",

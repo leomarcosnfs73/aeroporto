@@ -179,6 +179,9 @@ public final class AircraftClient {
             double vy = aircraft.getDeltaMovement().y * 20;
             g.drawString(font, Component.translatable("aeroporto.hud.vertical", String.format("%+.1f", vy)), x, y + 48, 0xB3E5FC);
         }
+        if (aircraft.isWaitingForTerrain()) {
+            g.drawCenteredString(font, Component.translatable("aeroporto.hud.waiting_terrain"), width / 2, height / 2 + 32, 0xFFD54F);
+        }
         if (aircraft.getFuel() <= 0 && !mc.player.getAbilities().instabuild) {
             g.drawCenteredString(font, Component.translatable("aeroporto.hud.no_fuel"), width / 2, height / 2 + 20, 0xFF5252);
         }

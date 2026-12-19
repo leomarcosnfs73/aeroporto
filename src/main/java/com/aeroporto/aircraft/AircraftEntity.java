@@ -1,8 +1,6 @@
 package com.aeroporto.aircraft;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.server.level.TicketType;
 import com.aeroporto.compat.ImmersiveAircraftCompat;
 import com.aeroporto.network.AeroNetwork;
 import net.minecraft.core.particles.ParticleTypes;
@@ -50,12 +48,6 @@ public abstract class AircraftEntity extends Entity {
     private static final EntityDataAccessor<Integer> DATA_PALETTE = SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.INT);
     /** Velocidade (blocos/tick) vista pelo servidor: deixa o jogo do piloto retomar o voo se a aeronave sumir e voltar. */
     private static final EntityDataAccessor<Float> DATA_SPEED = SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
-    /**
-     * Mantém carregado o terreno à frente da aeronave em voo. Se ela entra num chunk que o servidor ainda está gerando,
-     * o servidor para de "rastreá-la": some da tela do piloto, ele desmonta e ela volta como nova.
-     */
-    private static final TicketType<ChunkPos> FLIGHT_TICKET =
-            TicketType.create("aeroporto_flight", java.util.Comparator.comparingLong(ChunkPos::toLong), 60);
     /** Acima disso num único tick não é voo, é o servidor recuperando atraso (ou teleporte). */
     private static final double MAX_STEP = 3.5;
     private static final EntityDataAccessor<Integer> DATA_HURT = SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.INT);
@@ -79,6 +71,9 @@ public abstract class AircraftEntity extends Entity {
     private int crashCooldown;
     /** No tick anterior este jogo simulava a aeronave? (para retomar o estado quando passa a simular) */
     private boolean wasLocal;
+    /** Esperando o terreno à frente carregar, e a velocidade que tinha quando parou. */
+    private boolean waitingTerrain;
+    private Vec3 heldVelocity = Vec3.ZERO;
     private float fuelDebt;
 
     protected AircraftEntity(EntityType<?> type, Level level) {
@@ -231,10 +226,21 @@ public abstract class AircraftEntity extends Entity {
             }
             boolean creative = pilot instanceof Player p && p.getAbilities().instabuild;
             boolean engine = pilot != null && (getFuel() > 0 || creative);
-            flightTick(in, engine);
-            Vec3 before = getDeltaMovement();
-            move(MoverType.SELF, before);
-            afterMove(before);
+            // Terreno à frente ainda não chegou (servidor atrasado gerando o mundo): a aeronave espera parada no ar em
+            // vez de voar para o vazio. Entrar num chunk que o servidor não terminou faz ela sumir e o piloto desmontar.
+            Vec3 intended = waitingTerrain ? heldVelocity : getDeltaMovement();
+            if (!terrainReady(intended)) {
+                if (!waitingTerrain) heldVelocity = getDeltaMovement();
+                waitingTerrain = true;
+                setDeltaMovement(Vec3.ZERO);
+            } else {
+                if (waitingTerrain) setDeltaMovement(heldVelocity);   // retoma com a mesma velocidade
+                waitingTerrain = false;
+                flightTick(in, engine);
+                Vec3 before = getDeltaMovement();
+                move(MoverType.SELF, before);
+                afterMove(before);
+            }
             if (level().isClientSide) {
                 AeroNetwork.CHANNEL.sendToServer(new AeroNetwork.Control(getId(), roll, throttle, gearDown));
             } else {
@@ -277,6 +283,19 @@ public abstract class AircraftEntity extends Entity {
         followRemoteState(vel);
     }
 
+    /** Os chunks onde a aeronave está e por onde passa no próximo ~1 s já estão carregados neste lado? */
+    private boolean terrainReady(Vec3 vel) {
+        for (int t : new int[]{0, 8, 20}) {
+            if (!level().hasChunkAt(BlockPos.containing(getX() + vel.x * t, getY(), getZ() + vel.z * t))) return false;
+        }
+        return true;
+    }
+
+    /** Parada no ar esperando o terreno à frente carregar (o painel avisa o piloto). */
+    public boolean isWaitingForTerrain() {
+        return waitingTerrain;
+    }
+
     /** Há bloco sólido até {@code distance} blocos abaixo da aeronave? */
     public boolean nearGround(double distance) {
         return !level().noCollision(this, getBoundingBox().expandTowards(0, -distance, 0)); // estica até o chão
@@ -310,7 +329,6 @@ public abstract class AircraftEntity extends Entity {
         } else {
             entityData.set(DATA_SPEED, (float) vel.length());
         }
-        if (getControllingPassenger() instanceof Player && tickCount % 10 == 0) loadTerrainAhead(lastServerVel);
         if (crashCooldown > 0) crashCooldown--;
         else {
             double horizontal = lastServerVel.horizontalDistance();
@@ -333,15 +351,6 @@ public abstract class AircraftEntity extends Entity {
                 fuelDebt -= whole;
                 setFuel(getFuel() - whole);
             }
-        }
-    }
-
-    /** Pede ao servidor os chunks por onde a aeronave vai passar nos próximos ~4 s (gerando antes de ela chegar). */
-    private void loadTerrainAhead(Vec3 vel) {
-        if (!(level() instanceof ServerLevel server) || vel.horizontalDistanceSqr() < 0.04) return;
-        for (int s = 1; s <= 4; s++) {
-            ChunkPos chunk = new ChunkPos(BlockPos.containing(position().add(vel.x * 20 * s, 0, vel.z * 20 * s)));
-            server.getChunkSource().addRegionTicket(FLIGHT_TICKET, chunk, 2, chunk);
         }
     }
 

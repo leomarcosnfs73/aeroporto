@@ -100,6 +100,7 @@
   "aeroporto.hud.gear_down": "Gear down",
   "aeroporto.hud.gear_up": "Gear up",
   "aeroporto.hud.stall": "STALL!",
+  "aeroporto.hud.waiting_terrain": "Waiting for the terrain ahead to load…",
   "aeroporto.hud.vertical": "Vertical %s m/s",
   "aeroporto.hud.no_fuel": "Out of fuel!",
   "aeroporto.hud.hint_plane": "W/S throttle · A/D rudder · %1$s/%2$s nose · %3$s/%4$s roll · %5$s gear · %6$s exits",
