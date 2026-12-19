@@ -48,7 +48,8 @@ anda para frente sem perder altura; no avião, solte os Numpads 4/6 e as asas vo
 **Sons:** cada aeronave tem seu som gravado (arquivos enviados pelo dono do modpack): motor de Cessna 172 no avião
 (com marcha lenta, mais alto e mais agudo com a potência), partida + rotor + desligamento no helicóptero (a partida toca quando
 ele liga parado e passa para o rotor quando ele pega rotação, ~8 s; quando o piloto desce ou o combustível acaba,
-o motor desliga e as pás perdem giro devagar, ~20 s, com o som do rotor parando) e hélices no drone. No avião, abaixo de ~60 km/h no ar soa o **alarme de estol** de Airbus junto com o aviso
+o motor desliga e as pás perdem giro devagar, ~20 s, com o som do rotor parando) e hélices no drone. No avião, abaixo de ~47 km/h no ar (pousando com o trem baixado, só abaixo de ~40 km/h)
+soa o **alarme de estol** de Airbus junto com o aviso
 ESTOL do painel (só quem está dentro ouve; também apita logo depois de decolar e na hora de pousar, como num avião
 de verdade). Ouve-se de longe: avião até
 72 blocos, helicóptero 80, drone 36. Os loops saem de `tools/make_sound_loops.py` e ficam em

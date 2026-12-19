@@ -55,14 +55,21 @@ public class PlaneEntity extends AircraftEntity {
     }
 
     /**
-     * Voando abaixo da velocidade que sustenta o avião (perto de ~60 km/h). Usa a velocidade real (vale para o piloto
-     * e para o passageiro, cujo jogo não simula o avião). Liga o aviso ESTOL do painel e o alarme.
+     * Perto de perder sustentação: liga o aviso ESTOL do painel e o alarme. Usa a velocidade real (vale para o piloto
+     * e para o passageiro, cujo jogo não simula o avião).
+     * <ul>
+     *   <li>Em voo: abaixo de ~47 km/h, um pouco antes do nariz começar a cair (~48 km/h).</li>
+     *   <li>Pousando (trem baixado, até 4 blocos do chão): só abaixo de ~40 km/h, caindo de verdade. A aproximação
+     *       normal (~50–65 km/h) e o arredondamento não disparam.</li>
+     * </ul>
      */
     public boolean isStalling() {
-        double v = speedKmh() / 72.0;      // km/h -> blocos por tick
-        double sustain = (v - STALL) / (TAKEOFF - STALL);
+        if (speedKmh() <= 5) return false;
         // onGround() pisca ao taxiar (a física zera a vertical no chão); por isso olha se há chão logo abaixo.
-        return !onGround() && !nearGround(0.4) && sustain < 0.95 && speedKmh() > 5;
+        if (onGround() || nearGround(0.4)) return false;
+        double sustain = (speedKmh() / 72.0 - STALL) / (TAKEOFF - STALL);   // km/h -> blocos/tick -> 0..1
+        boolean landing = isGearDown() && nearGround(4.0);
+        return sustain < (landing ? 0.15 : 0.45);
     }
 
     @Override

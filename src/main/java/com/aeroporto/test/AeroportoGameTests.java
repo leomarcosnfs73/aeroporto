@@ -8,6 +8,7 @@ import com.aeroporto.block.HangarDoorBlock;
 import com.aeroporto.block.entity.FuelPumpBlockEntity;
 import com.aeroporto.door.HangarDoorScheduler;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -189,6 +190,28 @@ public class AeroportoGameTests {
         boolean samePaint = !h.getLevel().getEntitiesOfClass(ItemEntity.class, plane.getBoundingBox().inflate(3),
                 e -> e.getItem().getTag() != null && e.getItem().getTag().getInt("Palette") == plane.getPalette()).isEmpty();
         if (!samePaint) h.fail("o item não guardou a pintura " + plane.getPalette());
+        h.succeed();
+    }
+
+    /** Aviso de estol: não dispara numa aproximação normal de pouso, só quando o avião está perdendo sustentação. */
+    @GameTest(template = "empty8")
+    public static void stallWarningIgnoresNormalLanding(GameTestHelper h) {
+        floor(h);
+        PlaneEntity plane = (PlaneEntity) h.spawn(Aeroporto.PLANE.get(), new BlockPos(4, 1, 4));
+        plane.setNoGravity(true);
+        java.util.function.BiConsumer<Double, Double> at = (height, kmh) -> {
+            Vec3 p = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 4))).add(0, height, 0);
+            plane.setPos(p.x, p.y, p.z);
+            plane.setDeltaMovement(0, 0, kmh / 72.0);
+        };
+        at.accept(2.5, 55.0);                                   // aproximação normal, trem baixado
+        if (plane.isStalling()) h.fail("aviso de estol na aproximação a 55 km/h");
+        at.accept(2.5, 34.0);                                   // pousando devagar demais
+        if (!plane.isStalling()) h.fail("sem aviso a 34 km/h perto do chão");
+        at.accept(5.5, 55.0);                                   // voando a 55 km/h: ainda sustenta
+        if (plane.isStalling()) h.fail("aviso de estol em voo a 55 km/h");
+        at.accept(5.5, 42.0);                                   // voando a 42 km/h: perdendo sustentação
+        if (!plane.isStalling()) h.fail("sem aviso em voo a 42 km/h");
         h.succeed();
     }
 
