@@ -61,7 +61,8 @@ public class PlaneEntity extends AircraftEntity {
     public boolean isStalling() {
         double v = speedKmh() / 72.0;      // km/h -> blocos por tick
         double sustain = (v - STALL) / (TAKEOFF - STALL);
-        return !onGround() && sustain < 0.95 && speedKmh() > 5;
+        // onGround() pisca ao taxiar (a física zera a vertical no chão); por isso olha se há chão logo abaixo.
+        return !onGround() && !nearGround(0.4) && sustain < 0.95 && speedKmh() > 5;
     }
 
     @Override

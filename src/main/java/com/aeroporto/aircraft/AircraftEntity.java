@@ -244,6 +244,11 @@ public abstract class AircraftEntity extends Entity {
         checkInsideBlocks();
     }
 
+    /** Há bloco sólido até {@code distance} blocos abaixo da aeronave? */
+    public boolean nearGround(double distance) {
+        return !level().noCollision(this, getBoundingBox().move(0, -distance, 0));
+    }
+
     /** Copia para a física local o que veio de quem está simulando (ver tick). */
     protected void followRemoteState(Vec3 observedVelocity) {}
 
@@ -354,7 +359,7 @@ public abstract class AircraftEntity extends Entity {
         float delta = Mth.wrapDegrees(getYRot() - yRotO);
         passenger.setYRot(passenger.getYRot() + delta);
         passenger.setYHeadRot(passenger.getYHeadRot() + delta);
-        // O corpo fica de frente com a aeronave (não gira com o andar/olhar do jogador, como fazia em pé no drone);
+        // O corpo fica de frente com a aeronave (não gira com o andar/olhar do jogador, como fazia quando o drone levava o jogador em pé);
         // só acompanha a cabeça quando ela vira mais de 60° para o lado, como uma pessoa faria.
         if (passenger instanceof LivingEntity living) {
             float look = Mth.wrapDegrees(living.getYHeadRot() - getYRot());

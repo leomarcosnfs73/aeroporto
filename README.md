@@ -22,7 +22,7 @@ do GTA V para PC. Tudo fica na aba **Aeroporto** do menu criativo.
 |---|---|---|---|---|
 | Avião Monomotor | 2 (sentados) | ~120 km/h (~140 com o trem recolhido, mais em mergulho) | 36 000 | Precisa de pista: decola em ~25 blocos |
 | Helicóptero | 2 (sentados) | ~75 km/h | 30 000 | Rotor leva ~8 s para pegar rotação e ~20 s para parar |
-| Drone de Carga | 1 (em pé no deck) | ~40 km/h | 20 000 | Mais estável e econômico |
+| Drone de Carga | 1 (sentado no deck) | ~40 km/h | 20 000 | Mais estável e econômico |
 
 **Uso:** clique no chão com o item para colocar a aeronave virada para onde você olha. Clique nela para embarcar
 (o primeiro a entrar é o piloto). A tecla de **agachar** desembarca (Shift por padrão), como em barcos e carrinhos. Ao embarcar a câmera vai para

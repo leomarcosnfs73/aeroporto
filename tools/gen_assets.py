@@ -856,6 +856,8 @@ def drone_body():
         ael([1, 5, 1], [15, 6, 15], '#drone', faces={'up': '#deck', 'down': '#dark'}),          # plataforma
         ael([4.5, 3, 4], [11.5, 5, 12], '#dark'),                                              # bateria
         ael([6.5, 3.5, 12], [9.5, 4.5, 12.5], '#lamp'),                                        # farol (frente)
+        ael([5.5, 6, 5], [10.5, 6.75, 9.5], '#dark'),                                          # assento
+        ael([5.5, 6, 4.25], [10.5, 9, 5], '#drone'),                                           # encosto
         ael([3, 0, 2], [4, 1, 14], '#metal'), ael([12, 0, 2], [13, 1, 14], '#metal'),          # pés
         ael([3, 1, 4], [4, 5, 5], '#metal'), ael([3, 1, 11], [4, 5, 12], '#metal'),
         ael([12, 1, 4], [13, 5, 5], '#metal'), ael([12, 1, 11], [13, 5, 12], '#metal'),

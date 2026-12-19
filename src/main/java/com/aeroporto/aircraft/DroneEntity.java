@@ -8,10 +8,10 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** Drone de carga: plataforma de 4 rotores; o jogador vai em pé em cima. Mais lento, mais estável e econômico. */
+/** Drone de carga: plataforma de 4 rotores; o jogador vai sentado no banquinho do deck. Mais lento, mais estável e econômico. */
 public class DroneEntity extends RotorcraftEntity {
     public static final AircraftSpec SPEC = new AircraftSpec(30F, 20000, 0.6F, 2.0F, 4F,
-            List.of(new Vec3(8, 6, 8)), false);
+            List.of(new Vec3(8, 6.75, 7.25)), true);
 
     public DroneEntity(EntityType<? extends DroneEntity> type, Level level) {
         super(type, level);

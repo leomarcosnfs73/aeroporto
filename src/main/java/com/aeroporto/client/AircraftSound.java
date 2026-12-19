@@ -88,8 +88,13 @@ public class AircraftSound extends AbstractTickableSoundInstance {
             case HELICOPTER -> {
                 run += ((running ? 1F : 0F) - run) * 0.08F;
                 if (wasRunning && !running && power > 0.3F) {
-                    Minecraft.getInstance().getSoundManager().play(
-                            new AircraftSound(aircraft, Aeroporto.HELICOPTER_STOP_SOUND.get(), Kind.HELICOPTER_STOP, 72F));
+                    // Não dá para tocar som novo aqui dentro: o Minecraft está percorrendo a lista de sons que tocam
+                    // (era o crash ao sair do helicóptero). tell() deixa para logo depois, no começo do próximo tick.
+                    Minecraft mc = Minecraft.getInstance();
+                    mc.tell(() -> {
+                        if (!aircraft.isRemoved()) mc.getSoundManager().play(
+                                new AircraftSound(aircraft, Aeroporto.HELICOPTER_STOP_SOUND.get(), Kind.HELICOPTER_STOP, 72F));
+                    });
                 }
                 wasRunning = running;
                 gain = smooth(power, 0.72F, 0.95F) * run;
