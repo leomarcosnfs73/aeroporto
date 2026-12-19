@@ -82,8 +82,11 @@ e devolve o balde, pó de blaze conforme o `fuelList` do Immersive Aircraft). Se
 avião plana e perde velocidade, o helicóptero desce. No criativo não gasta combustível.
 
 **Dano:** batidas fortes em paredes, quedas e pouso de barriga (trem recolhido) danificam a estrutura. Lingote de
-ferro na mão conserta 25%. Golpes de jogador desmontam a aeronave e devolvem o item (no criativo, um golpe some com
-ela). Destruída numa batida, ela explode em sucata (alguns lingotes de ferro).
+ferro na mão conserta 25% (botão direito). Golpes corpo a corpo de jogador desmontam a aeronave sem gastar a
+estrutura (~8 socos no avião, 7 no helicóptero, 4 no drone; zera se parar de bater por 3 s) e ela cai como item no
+chão. O item guarda pintura, estrutura e combustível (aparecem na descrição), e a aeronave volta no mesmo estado:
+recolher e colocar de novo não conserta. Tiros, explosões e mobs causam dano de verdade. No criativo, um golpe some
+com ela. Destruída (estrutura a zero), ela explode em sucata (alguns lingotes de ferro).
 
 ## Como usar
 

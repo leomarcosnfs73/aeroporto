@@ -8,6 +8,7 @@ import com.aeroporto.block.HangarDoorBlock;
 import com.aeroporto.block.entity.FuelPumpBlockEntity;
 import com.aeroporto.door.HangarDoorScheduler;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import java.util.List;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.Direction;
@@ -281,6 +282,37 @@ public class AeroportoGameTests {
                 if (!plane.isWaitingForTerrain()) h.fail("soltou antes do terreno carregar");
                 h.succeed();
             });
+        });
+    }
+
+    /** Desmontar com golpes não gasta a estrutura; o item guarda dano e combustível e a aeronave volta igual. */
+    @GameTest(template = "empty8")
+    public static void dismantledItemKeepsCondition(GameTestHelper h) {
+        floor(h);
+        AircraftEntity plane = h.spawn(Aeroporto.PLANE.get(), new BlockPos(4, 1, 4));
+        Player player = remotePilot(h);
+        h.runAfterDelay(1, () -> {
+            plane.hurt(h.getLevel().damageSources().generic(), 33F);      // dano de verdade: 60 -> 27
+            plane.setFuel(5000);
+            float health = plane.getHealth();
+            if (health > 28F || health < 26F) h.fail("dano não aplicado: " + health);
+            for (int i = 0; i < 7 && !plane.isRemoved(); i++) {
+                plane.hurt(h.getLevel().damageSources().playerAttack(player), 1F);
+                if (!plane.isRemoved() && plane.getHealth() != health) h.fail("golpe gastou a estrutura");
+            }
+            if (!plane.isRemoved()) plane.hurt(h.getLevel().damageSources().playerAttack(player), 1F);
+            if (!plane.isRemoved()) h.fail("8 socos não desmontaram o avião");
+            List<ItemEntity> drops = h.getLevel().getEntitiesOfClass(ItemEntity.class, plane.getBoundingBox().inflate(3));
+            ItemEntity drop = drops.stream().filter(e -> e.getItem().is(Aeroporto.PLANE_ITEM.get())).findFirst().orElse(null);
+            if (drop == null) { h.fail("não virou item"); return; }
+            CompoundTag tag = drop.getItem().getTag();
+            if (tag == null || Math.abs(tag.getFloat("Health") - health) > 0.01F || tag.getInt("Fuel") != 5000) {
+                h.fail("item não guardou o estado: " + tag);
+            }
+            AircraftEntity again = h.spawn(Aeroporto.PLANE.get(), new BlockPos(2, 1, 2));
+            again.loadFromItem(tag);
+            if (Math.abs(again.getHealth() - health) > 0.01F || again.getFuel() != 5000) h.fail("não voltou no mesmo estado");
+            h.succeed();
         });
     }
 

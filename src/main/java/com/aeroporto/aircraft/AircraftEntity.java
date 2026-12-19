@@ -71,6 +71,10 @@ public abstract class AircraftEntity extends Entity {
     private int crashCooldown;
     /** No tick anterior este jogo simulava a aeronave? (para retomar o estado quando passa a simular) */
     private boolean wasLocal;
+    /** Golpes de desmontagem acumulados; zera se o jogador parar de bater por 3 s. */
+    private static final int DISMANTLE_RESET = 60;
+    private float dismantle;
+    private int lastDismantleTick = -1000;
     /** Esperando o terreno à frente carregar, e a velocidade que tinha quando parou. */
     private boolean waitingTerrain;
     private Vec3 heldVelocity = Vec3.ZERO;
@@ -107,10 +111,21 @@ public abstract class AircraftEntity extends Entity {
     }
 
     /** O item desta aeronave, guardando a pintura (ao desmontar ela volta igual). */
+    /** Item da aeronave: guarda pintura, estrutura e combustível (recolher e colocar de novo não conserta nada). */
     public ItemStack toItem() {
         ItemStack stack = new ItemStack(item());
-        stack.getOrCreateTag().putInt("Palette", getPalette());
+        CompoundTag tag = stack.getOrCreateTag();
+        tag.putInt("Palette", getPalette());
+        tag.putFloat("Health", getHealth());
+        tag.putInt("Fuel", getFuel());
         return stack;
+    }
+
+    /** Aeronave colocada a partir de um item que já foi aeronave: volta no mesmo estado. */
+    public void loadFromItem(@Nullable CompoundTag tag) {
+        if (tag == null) return;
+        if (tag.contains("Health")) setHealth(Math.max(1F, tag.getFloat("Health")));
+        if (tag.contains("Fuel")) setFuel(tag.getInt("Fuel"));
     }
 
     /** Física de um tick: ajusta rotação, roll, throttle e setDeltaMovement. engine = há piloto e combustível. */
@@ -364,7 +379,7 @@ public abstract class AircraftEntity extends Entity {
     protected void crash(float damage) {
         crashCooldown = 20;
         level().playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 0.8F, 0.6F);
-        damageAircraft(damage, null);
+        damageAircraft(damage);
     }
 
     // ---------------------------------------------------------------- interpolação (observadores)
@@ -517,16 +532,24 @@ public abstract class AircraftEntity extends Entity {
             discard();
             return true;
         }
-        // Jogador desmonta com poucos golpes (como barco/carrinho); o resto causa o dano normal.
-        float scaled = attacker instanceof Player ? Math.max(amount, 1F) * 3F + 5F : amount;
-        damageAircraft(scaled, attacker instanceof Player p ? p : null);
+        // Golpe corpo a corpo de jogador desmonta (como barco/carrinho) sem gastar a estrutura: o item sai com o
+        // dano e o combustível que ela tinha. Tiros, explosões e mobs causam dano de verdade.
+        if (attacker instanceof Player && source.getDirectEntity() == attacker) {
+            if (tickCount - lastDismantleTick > DISMANTLE_RESET) dismantle = 0;
+            lastDismantleTick = tickCount;
+            dismantle += Math.max(amount, 1F) * 3F + 5F;
+            entityData.set(DATA_HURT, 10);
+            if (dismantle >= spec().maxHealth()) destroy(true);
+            return true;
+        }
+        damageAircraft(amount);
         return true;
     }
 
-    protected void damageAircraft(float amount, @Nullable Player breaker) {
+    protected void damageAircraft(float amount) {
         entityData.set(DATA_HURT, 10);
         setHealth(getHealth() - amount);
-        if (getHealth() <= 0) destroy(breaker != null);
+        if (getHealth() <= 0) destroy(false);
     }
 
     /** Desmontada por um jogador: vira item. Destruída numa batida: explode em sucata. */

@@ -1223,7 +1223,8 @@ def gen_lang():
     pt.update({
         'aeroporto.aircraft.tip_place': 'Clique no chão para colocar; clique na aeronave para embarcar (agachar desembarca).',
         'aeroporto.aircraft.tip_fuel': 'Abasteça com combustível na mão (Shift: o monte todo) ou na bomba.',
-        'aeroporto.aircraft.tip_repair': 'Barra de ferro conserta. Bater nela desmonta de volta em item.',
+        'aeroporto.aircraft.tip_repair': 'Barra de ferro conserta. Bater nela desmonta de volta em item (com o dano e o combustível).',
+        'aeroporto.aircraft.condition': 'Estrutura: %s%% · Combustível: %s%%',
         'aeroporto.aircraft.no_space': 'Sem espaço para a aeronave aqui.',
         'aeroporto.hud.speed': '%s km/h',
         'aeroporto.hud.altitude': 'Alt %s',
@@ -1243,7 +1244,8 @@ def gen_lang():
     en.update({
         'aeroporto.aircraft.tip_place': 'Click the ground to place; click the aircraft to board.',
         'aeroporto.aircraft.tip_fuel': 'Refuel with fuel in hand (Shift: whole stack) or at the fuel pump.',
-        'aeroporto.aircraft.tip_repair': 'Iron ingots repair it. Hitting it takes it back as an item.',
+        'aeroporto.aircraft.tip_repair': 'Iron ingots repair it. Hitting it takes it back as an item (damage and fuel kept).',
+        'aeroporto.aircraft.condition': 'Structure: %s%% · Fuel: %s%%',
         'aeroporto.aircraft.no_space': 'Not enough room for the aircraft here.',
         'aeroporto.hud.speed': '%s km/h',
         'aeroporto.hud.altitude': 'Alt %s',

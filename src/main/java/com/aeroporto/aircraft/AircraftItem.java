@@ -49,6 +49,7 @@ public class AircraftItem extends Item {
         CompoundTag tag = ctx.getItemInHand().getTag();
         aircraft.setPalette(tag != null && tag.contains("Palette") ? tag.getInt("Palette")
                 : level.random.nextInt(aircraft.paletteCount()));
+        aircraft.loadFromItem(tag);
         if (player != null) {
             player.displayClientMessage(Component.translatable("aeroporto.aircraft.palette",
                     Component.translatable(aircraft.paletteKey())), true);
@@ -59,6 +60,19 @@ public class AircraftItem extends Item {
         return InteractionResult.CONSUME;
     }
 
+    /** Ficha técnica do tipo (lida uma vez, para mostrar estrutura/combustível em %). */
+    @Nullable
+    private AircraftSpec spec;
+
+    @Nullable
+    private AircraftSpec spec(@Nullable Level level) {
+        if (spec == null && level != null) {
+            AircraftEntity probe = type.get().create(level);
+            if (probe != null) spec = probe.spec();
+        }
+        return spec;
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         CompoundTag tag = stack.getTag();
@@ -66,6 +80,14 @@ public class AircraftItem extends Item {
                 ? Component.translatable("aeroporto.aircraft.palette",
                         Component.translatable("aeroporto.palette." + paletteGroup + "." + tag.getInt("Palette"))).withStyle(ChatFormatting.GOLD)
                 : Component.translatable("aeroporto.aircraft.palette_random").withStyle(ChatFormatting.GOLD));
+        if (tag != null && tag.contains("Health") && spec(level) != null) {
+            {
+                int health = Math.round(100F * tag.getFloat("Health") / spec.maxHealth());
+                int fuel = Math.round(100F * tag.getInt("Fuel") / spec.maxFuel());
+                tooltip.add(Component.translatable("aeroporto.aircraft.condition", health, fuel)
+                        .withStyle(health < 30 ? ChatFormatting.RED : ChatFormatting.GREEN));
+            }
+        }
         tooltip.add(Component.translatable("aeroporto.aircraft.tip_place").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("aeroporto.aircraft.tip_fuel").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("aeroporto.aircraft.tip_repair").withStyle(ChatFormatting.GRAY));
