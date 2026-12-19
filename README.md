@@ -14,7 +14,7 @@ do GTA V para PC. Tudo fica na aba **LCS Aeroporto** do menu criativo (é també
 | Desgastadas | Versão "Desgastada" de todas as faixas (tinta falhando, asfalto rachado) |
 | Iluminação | Luzes de Borda (branca, azul, vermelha, verde, amarela), Luz de Aproximação Sequencial, Farol Rotativo, Luz de Obstáculo |
 | Sinalização | Placa de Taxiway (A–H, setas, PARE), Biruta, Cone |
-| Estruturas | Portão de Hangar, Radar de Aeródromo, Bomba de Combustível |
+| Estruturas | Portão de Hangar, Radar de Aeródromo, Bomba de Combustível, Destilador de AVGAS |
 | Hangar | Chapa Ondulada (cinza, branca, verde-oliva, enferrujada), Telhado de Chapa (+ escada e laje), Viga de Aço, Piso de Hangar (liso e com faixa amarela), Faixa Zebrada, Luminária de Hangar |
 | Heliponto | Piso de Heliponto, Borda, Canto, Lateral e Centro do H, Farol de Heliponto (pisca branco, verde e amarelo); as luzes de perímetro são as Luzes de Borda verdes |
 
@@ -101,10 +101,31 @@ um item que guarda a pintura (aparece no ícone e na dica do item) e volta igual
 | Helicóptero | Resgate, Polícia, Imprensa, Executivo, Militar, Aeromédico, Guarda costeira, Prata |
 | Drone | Grafite, Branco, Furtivo, Obra, Azul, Camuflado |
 
-**Combustível:** clique na aeronave com combustível na mão (Shift: coloca o monte inteiro) ou estacione a até
-6 blocos da Bomba de Combustível. Vale a mesma regra de combustível da bomba (carvão = 1600, balde de lava = 20 000
-e devolve o balde, pó de blaze conforme o `fuelList` do Immersive Aircraft). Sem combustível o motor apaga: o
-avião plana e perde velocidade, o helicóptero desce. No criativo não gasta combustível.
+**Combustível (AVGAS):** as aeronaves do mod só voam com **Galão de AVGAS** (gasolina de aviação, 20 L). Clique
+na aeronave com o galão na mão (Shift: coloca todos) ou estacione a até 6 blocos da Bomba de Combustível; o galão
+vazio volta para você (ou para a bomba). Cada galão põe 12 000 no tanque: o avião em potência máxima gasta 1 por
+tick, ou seja, 10 min por galão; tanque cheio = 3 galões no avião, 2,5 no helicóptero, 1,7 no drone. Carvão, lava
+etc. não entram direto (aparece um aviso): vão para o Destilador. Sem combustível o motor apaga: o avião plana e
+perde velocidade, o helicóptero desce. No criativo não gasta combustível.
+
+### Destilador de AVGAS
+Clique para abrir. À esquerda entra a matéria-prima: qualquer item que alimenta os aviões do Immersive Aircraft
+(a regra dele: combustíveis de fornalha e o `fuelList`). Cada item é destilado para o tanque interno (60 L) e
+rende **tempo de queima × 2,5 mL**; à direita, galões vazios em cima viram Galões de AVGAS embaixo (20 L cada).
+
+| Item | AVGAS | Tempo |
+|---|---|---|
+| Carvão / carvão vegetal | 4 L (5 = 1 galão) | 10 s |
+| Bloco de carvão | 40 L (2 galões) | 20 s |
+| Balde de lava (o balde fica) | 50 L | 20 s |
+| Vara de blaze | 6 L | 15 s |
+| Pó de blaze | 3 L | 7,5 s |
+| Tábua de madeira | 0,75 L | 2 s |
+
+A fornalha acende, solta fumaça e borbulha enquanto destila. Funis: por cima entra a matéria-prima, pelos lados os
+galões vazios, por baixo saem os galões cheios (e o balde vazio da lava). O comparador lê o tanque. Passe o mouse no
+tanque da tela para ver os litros. O Galão de AVGAS também serve nos aviões do Immersive Aircraft e queima em
+fornalha (devolvendo o galão).
 
 **Dano:** batidas fortes em paredes, quedas e pouso de barriga (trem recolhido) danificam a estrutura. Lingote de
 ferro na mão conserta 25% (botão direito). Golpes corpo a corpo de jogador desmontam a aeronave sem gastar a
@@ -142,7 +163,7 @@ Teste local: `gradlew runServer` sobe um servidor em `run-server/` (crie `eula.t
 - **Bomba de Combustível:** clique para abrir os 9 slots e guardar combustível (funis e tubos também colocam,
   só aceitam combustível). A cada meio segundo ela abastece as aeronaves do Immersive Aircraft num raio de 6 blocos,
   até 4 itens por vez em cada uma, direto nos slots de combustível. As aeronaves do próprio mod também são
-abastecidas. Uma "mangueira" de partículas laranja aparece
+  abastecidas, mas só com Galão de AVGAS (os galões vazios voltam para a bomba). Uma "mangueira" de partículas laranja aparece
   ligando a bomba à aeronave. O visor acende enquanto bombeia, e a barra laranja mostra quanto combustível ainda
   tem. O comparador lê o nível. O que conta como combustível é a regra do próprio Immersive Aircraft (`fuelList` e
   `acceptVanillaFuel` em `config/immersive_aircraft.json`).
@@ -217,6 +238,8 @@ de blocos (menu do Physics Mod → Blocks). Dá para criar regras próprias por 
 | Planta de Hangar (Avião) | `IDI / BPB / ILI`: blocos de ferro, Portão de Hangar, corante azul, papel, pedra luminosa |
 | Planta de Hangar Pequeno | igual, com lingotes de ferro no lugar dos blocos |
 | Planta de Heliponto | `GCG / BPB / GCG`: Luz de Borda verde, concreto verde, corante azul, papel |
+| 2 Galões Vazios | `II_ / IRI / III`: lingotes de ferro com corante vermelho no meio |
+| Destilador de AVGAS | `CGC / CBC / IFI`: lingotes de cobre, vidro, balde, lingotes de ferro, alto-forno embaixo |
 | Motor de Aeronave | `IPI / RFR / IPI`: ferro, pistão, redstone, fornalha no centro |
 | Hélice | 4 tábuas em cruz com 1 lingote de ferro no meio |
 | Avião Monomotor | `WGW / IEI / WPW`: lã branca, vidro, ferro, motor no centro, hélice embaixo |
@@ -272,7 +295,8 @@ test/AeroportoGameTests          testes automáticos (portão, bomba, queda/pous
 
 Sobe um servidor de teste, monta os blocos num mundo vazio e confere o portão (por clique e por redstone), a bomba,
 a queda e o pouso sem piloto de cada aeronave, o abastecimento pela bomba (com o balde de lava voltando vazio)
-e o jogador desmontando o avião em poucos golpes, além das três plantas (montagem bloco a bloco, portão do hangar
+e o jogador desmontando o avião em poucos golpes, o Destilador (balde de lava → 2 galões) e a aeronave recusando
+carvão, além das três plantas (montagem bloco a bloco, portão do hangar
 abrindo e recusa quando há algo no caminho). O voo pilotado roda no cliente do piloto e não entra nos testes.
 No jogo normal os testes ficam desligados. O abastecimento das aeronaves não entra nos testes, porque o
 Immersive Aircraft não roda no ambiente de desenvolvimento.

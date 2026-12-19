@@ -1,5 +1,7 @@
 package com.aeroporto.aircraft;
 
+import com.aeroporto.fuel.Avgas;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import com.aeroporto.compat.ImmersiveAircraftCompat;
 import com.aeroporto.network.AeroNetwork;
@@ -500,7 +502,12 @@ public abstract class AircraftEntity extends Entity {
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
-        int fuel = ImmersiveAircraftCompat.fuelTime(stack);
+        int fuel = Avgas.aircraftFuel(stack);
+        if (fuel == 0 && ImmersiveAircraftCompat.fuelTime(stack) > 0) {
+            // Carvão, lava etc. não servem: só AVGAS (feito no Destilador).
+            if (level().isClientSide) player.displayClientMessage(Component.translatable("aeroporto.aircraft.needs_avgas"), true);
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (fuel > 0 && getFuel() + fuel <= spec().maxFuel()) {
             if (!level().isClientSide) {
                 int count = player.isSecondaryUseActive() ? stack.getCount() : 1;
@@ -529,13 +536,26 @@ public abstract class AircraftEntity extends Entity {
     /** Bomba de combustível: aceita um item se couber no tanque. */
     public boolean acceptFuelItem(Container pump, int slot) {
         ItemStack stack = pump.getItem(slot);
-        int fuel = ImmersiveAircraftCompat.fuelTime(stack);
+        int fuel = Avgas.aircraftFuel(stack);
         if (fuel <= 0 || getFuel() + fuel > spec().maxFuel()) return false;
         ItemStack remainder = stack.getCraftingRemainingItem();
-        if (!remainder.isEmpty() && stack.getCount() > 1) return false;
+        // O galão vazio volta para a bomba: no próprio slot (se era o último) ou em outro com espaço.
+        int dest = -1;
+        if (!remainder.isEmpty() && stack.getCount() > 1) {
+            for (int i = 0; i < pump.getContainerSize() && dest < 0; i++) {
+                ItemStack other = pump.getItem(i);
+                if (i != slot && (other.isEmpty() || (ItemStack.isSameItemSameTags(other, remainder)
+                        && other.getCount() < other.getMaxStackSize()))) dest = i;
+            }
+            if (dest < 0) return false;
+        }
         setFuel(getFuel() + fuel);
         stack.shrink(1);
-        if (!remainder.isEmpty()) pump.setItem(slot, remainder); // balde de lava devolve o balde
+        if (!remainder.isEmpty()) {
+            if (dest < 0) pump.setItem(slot, remainder);
+            else if (pump.getItem(dest).isEmpty()) pump.setItem(dest, remainder);
+            else pump.getItem(dest).grow(1);
+        }
         pump.setChanged();
         return true;
     }

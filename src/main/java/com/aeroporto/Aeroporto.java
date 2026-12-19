@@ -28,6 +28,12 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import com.aeroporto.block.DistillerBlock;
+import com.aeroporto.block.entity.DistillerBlockEntity;
+import com.aeroporto.fuel.AvgasItem;
+import com.aeroporto.menu.DistillerMenu;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
 import com.aeroporto.blueprint.Blueprint;
 import com.aeroporto.blueprint.BlueprintItem;
 import net.minecraft.world.level.block.Block;
@@ -70,6 +76,7 @@ public class Aeroporto {
     public static final RegistryObject<SoundEvent> DRONE_ROTOR_SOUND = sound("drone_rotor");
     public static final RegistryObject<SoundEvent> STALL_WARNING_SOUND = sound("stall_warning");
     public static final RegistryObject<SoundEvent> OVERSPEED_WARNING_SOUND = sound("overspeed_warning");
+    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, MODID);
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
@@ -161,12 +168,22 @@ public class Aeroporto {
     public static final RegistryObject<LightBlock> HELIPORT_BEACON = block("heliport_beacon",
             () -> new LightBlock(light(13), Block.box(4, 0, 4, 12, 10, 12)));
 
+    public static final RegistryObject<DistillerBlock> DISTILLER = block("distiller",
+            () -> new DistillerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(3.0F, 6.0F)
+                    .sound(SoundType.COPPER).noOcclusion().lightLevel(s -> s.getValue(DistillerBlock.LIT) ? 9 : 0)));
+
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<RadarBlockEntity>> RADAR_BE = BLOCK_ENTITIES.register("radar",
             () -> BlockEntityType.Builder.of(RadarBlockEntity::new, RADAR.get()).build(null));
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<FuelPumpBlockEntity>> FUEL_PUMP_BE = BLOCK_ENTITIES.register("fuel_pump",
             () -> BlockEntityType.Builder.of(FuelPumpBlockEntity::new, FUEL_PUMP.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<DistillerBlockEntity>> DISTILLER_BE = BLOCK_ENTITIES.register("distiller",
+            () -> BlockEntityType.Builder.of(DistillerBlockEntity::new, DISTILLER.get()).build(null));
+    public static final RegistryObject<MenuType<DistillerMenu>> DISTILLER_MENU = MENUS.register("distiller",
+            () -> new MenuType<>(DistillerMenu::new, FeatureFlags.VANILLA_SET));
 
     // ---------- Aeronaves ----------
     public static final RegistryObject<EntityType<PlaneEntity>> PLANE = ENTITY_TYPES.register("plane",
@@ -180,6 +197,9 @@ public class Aeroporto {
                     .clientTrackingRange(10).updateInterval(1).build("drone"));
 
     private static final List<RegistryObject<? extends Item>> TAB_ITEMS = new ArrayList<>();
+    public static final RegistryObject<Item> JERRYCAN = item("jerrycan", () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<AvgasItem> AVGAS = item("avgas",
+            () -> new AvgasItem(new Item.Properties().stacksTo(16).craftRemainder(JERRYCAN.get())));
     public static final RegistryObject<Item> AIRCRAFT_ENGINE = item("aircraft_engine", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> PROPELLER = item("propeller", () -> new Item(new Item.Properties()));
     public static final RegistryObject<AircraftItem> PLANE_ITEM = item("plane",
@@ -212,6 +232,7 @@ public class Aeroporto {
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);
         ENTITY_TYPES.register(bus);
+        MENUS.register(bus);
         SOUNDS.register(bus);
         AeroNetwork.register();
         CREATIVE_TABS.register(bus);

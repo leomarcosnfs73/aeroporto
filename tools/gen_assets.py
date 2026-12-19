@@ -941,6 +941,200 @@ def gen_blueprint_icons():
                    {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{MOD}:item/blueprint_{name}'}})
 
 
+
+# ---------------------------------------------------------------- AVGAS: destilador, galões e tela
+COPPER = (186, 106, 62)
+
+
+def gen_distiller_textures():
+    r = random.Random(900)
+    cu = noise(COPPER, 6, 901)
+    px = cu.load()
+    for y in range(16):
+        for x in range(16):
+            c = px[x, y]
+            f = 0.78 if y in (0, 15) else (1.12 if y in (1,) else 1.0)
+            if (x, y) in ((2, 2), (13, 2), (2, 13), (13, 13)):
+                f = 1.35                                              # rebites
+            px[x, y] = (clamp(c[0] * f), clamp(c[1] * f), clamp(c[2] * f), 255)
+    save('distiller_copper', cu)
+    col = cu.copy()
+    px = col.load()
+    for y in range(3, 13):                                            # visor de nível
+        for x in range(6, 10):
+            px[x, y] = (40, 40, 44, 255) if x in (6, 9) else ((70, 130, 230, 255) if y > 6 else (150, 190, 240, 255))
+    for x in range(16):
+        px[x, 4] = px[x, 11] = (120, 66, 38, 255) if not 6 <= x <= 9 else px[x, 4]
+    save('distiller_column', col)
+    base = noise((72, 62, 60), 5, 902)
+    px = base.load()
+    for y in range(16):
+        for x in range(16):
+            if y % 4 == 3 or (x + (y // 4) * 4) % 8 == 0:
+                px[x, y] = (44, 40, 40, 255)                              # tijolo refratário
+    save('distiller_base', base)
+    for on in (0, 1):
+        img = noise((34, 34, 36), 3, 903)
+        px = img.load()
+        for y in range(2, 14):
+            for x in range(2, 14):
+                grate = x % 3 == 1
+                if grate:
+                    px[x, y] = (24, 24, 26, 255)
+                else:
+                    glow = r.random()
+                    px[x, y] = ((clamp(230 + glow * 25), clamp(110 + glow * 90), 30, 255) if on
+                                else (clamp(60 + glow * 30), clamp(30 + glow * 10), 24, 255))
+        save('distiller_firebox' + ('_on' if on else ''), img)
+    drum = noise((44, 92, 170), 5, 904)
+    px = drum.load()
+    for y in range(16):
+        for x in range(16):
+            if y in (3, 12):
+                px[x, y] = (30, 64, 124, 255)
+            elif y in (4, 13):
+                px[x, y] = (90, 140, 210, 255)
+    save('avgas_drum', drum)
+
+
+def gen_distiller_models():
+    tx = {'particle': t('distiller_copper'), 'copper': t('distiller_copper'), 'column': t('distiller_column'),
+          'base': t('distiller_base'), 'metal': t('metal_dark'), 'drum': t('avgas_drum')}
+    for on in (False, True):
+        name = 'distiller_on' if on else 'distiller'
+        elements = [
+            el([3, 0.5, 0], [13, 3.5, 0.5], '#fire', glow=on),                        # porta da fornalha
+            el([0, 0, 0.5], [16, 4, 16], '#base'),
+            el([2, 4, 2], [10, 12, 10], '#copper'),                                   # alambique
+            el([3, 12, 3], [9, 14, 9], '#copper'),                                    # domo
+            el([5, 14, 5], [7, 16, 7], '#metal'),                                     # saída de vapor
+            el([7, 14.5, 5.5], [13.5, 15.5, 6.5], '#metal'),                          # pescoço de cisne
+            el([11, 4, 4], [15, 14.5, 8], '#copper', faces={'north': '#column'}),     # coluna / condensador
+            el([10.5, 4, 9.5], [15, 9, 14.5], '#drum'),                               # tambor de AVGAS
+            el([12, 9, 11.5], [13.5, 10, 13], '#metal'),                              # bocal do tambor
+        ]
+        elements[6]['faces']['north']['uv'] = [6, 2, 10, 12.5]                     # visor inteiro na coluna
+        model(name, {'parent': 'minecraft:block/block',
+                     'textures': dict(tx, fire=t('distiller_firebox_on' if on else 'distiller_firebox')),
+                     'elements': elements})
+    blockstate('distiller', facing_variants(lambda lit: 'distiller_on' if lit == 'true' else 'distiller',
+                                            [('lit', ['false', 'true'])]))
+    item_model('distiller', f'{MOD}:block/distiller')
+
+
+def gen_jerrycan_icons():
+    from PIL import Image
+    folder = os.path.join(ASSETS, 'textures', 'item')
+    os.makedirs(folder, exist_ok=True)
+    for name, body in (('jerrycan', (132, 138, 140)), ('avgas', (196, 42, 36))):
+        img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+        px = img.load()
+        r = random.Random(name)
+        dark = tuple(clamp(c * 0.6) for c in body) + (255,)
+        for y in range(3, 15):
+            for x in range(3, 13):
+                v = r.randint(-6, 6)
+                edge = x in (3, 12) or y in (3, 14)
+                c = dark if edge else tuple(clamp(body[i] + v) for i in range(3)) + (255,)
+                px[x, y] = c
+        for i in range(4, 12):                                         # "X" estampado
+            for x in (i, 15 - i):
+                if 4 <= x <= 11 and 4 <= i + 1 <= 13:
+                    c = px[x, i + 1]
+                    px[x, i + 1] = (clamp(c[0] * 0.8), clamp(c[1] * 0.8), clamp(c[2] * 0.8), 255)
+        for x in range(4, 9):                                          # alça
+            px[x, 1] = dark
+        px[4, 2] = px[8, 2] = dark
+        for y in range(0, 3):                                          # bico
+            px[10, y] = px[11, y] = (60, 60, 62, 255)
+        if name == 'avgas':                                            # faixa azul do 100LL
+            for y in (8, 9, 10):
+                for x in range(4, 12):
+                    px[x, y] = (70, 130, 235, 255) if y != 10 else (40, 90, 190, 255)
+            px[5, 9] = px[7, 9] = px[9, 9] = (230, 236, 250, 255)
+        img.save(os.path.join(folder, name + '.png'))
+        write_json(os.path.join(ASSETS, 'models', 'item', name + '.json'),
+                   {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{MOD}:item/{name}'}})
+
+
+def gen_distiller_gui():
+    """Tela 176×166 no estilo do vanilla + peças: chama (176,0), seta (176,14), AVGAS (200,0), marcas (216,0)."""
+    from PIL import Image, ImageDraw
+    img = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    W, H = 176, 166
+    d.rectangle([0, 0, W - 1, H - 1], fill=(198, 198, 198, 255))
+    d.line([(1, 0), (W - 2, 0)], fill=(0, 0, 0, 255)); d.line([(1, H - 1), (W - 2, H - 1)], fill=(0, 0, 0, 255))
+    d.line([(0, 1), (0, H - 2)], fill=(0, 0, 0, 255)); d.line([(W - 1, 1), (W - 1, H - 2)], fill=(0, 0, 0, 255))
+    d.line([(1, 1), (W - 3, 1)], fill=(255, 255, 255, 255)); d.line([(1, 1), (1, H - 3)], fill=(255, 255, 255, 255))
+    d.line([(2, H - 2), (W - 2, H - 2)], fill=(85, 85, 85, 255)); d.line([(W - 2, 2), (W - 2, H - 2)], fill=(85, 85, 85, 255))
+    img.putpixel((0, 0), (0, 0, 0, 0)); img.putpixel((W - 1, 0), (0, 0, 0, 0))
+    img.putpixel((0, H - 1), (0, 0, 0, 0)); img.putpixel((W - 1, H - 1), (0, 0, 0, 0))
+
+    def slot(x, y):
+        d.rectangle([x - 1, y - 1, x + 16, y + 16], fill=(139, 139, 139, 255))
+        d.line([(x - 1, y - 1), (x + 15, y - 1)], fill=(55, 55, 55, 255))
+        d.line([(x - 1, y - 1), (x - 1, y + 15)], fill=(55, 55, 55, 255))
+        d.line([(x, y + 16), (x + 16, y + 16)], fill=(255, 255, 255, 255))
+        d.line([(x + 16, y), (x + 16, y + 16)], fill=(255, 255, 255, 255))
+
+    for x, y in ((44, 35), (125, 17), (125, 53)):
+        slot(x, y)
+    for row in range(3):
+        for col in range(9):
+            slot(8 + col * 18, 84 + row * 18)
+    for col in range(9):
+        slot(8 + col * 18, 142)
+
+    def arrow(ox, oy, color, w=22):
+        for x in range(w):
+            for y in range(16):
+                head = x >= 15
+                inside = (5 <= y <= 10) if not head else abs(y - 7.5) <= (w - x) * 1.1
+                if inside:
+                    img.putpixel((ox + x, oy + y), color)
+
+    arrow(63, 35, (139, 139, 139, 255))                                     # seta vazia
+    arrow(176, 14, (255, 190, 60, 255))                                     # seta cheia (sprite)
+    for y in range(37, 51):                                                 # seta galão vazio -> cheio
+        for x in range(131, 135):
+            img.putpixel((x, y), (139, 139, 139, 255))
+    for i in range(5):
+        for x in range(129 + i, 137 - i):
+            img.putpixel((x, 46 + i), (139, 139, 139, 255))
+
+    def flame(ox, oy, hot):
+        for y in range(14):
+            for x in range(14):
+                cx = abs(x - 6.5)
+                limit = (y + 1) * 0.55 if y < 9 else 5.5 - (y - 9) * 0.3
+                if cx <= limit and y > 1:
+                    if hot:
+                        c = (255, clamp(80 + y * 12), 20, 255) if cx > limit - 2 else (255, 230, 120, 255)
+                    else:
+                        c = (139, 139, 139, 255)
+                    img.putpixel((ox + x, oy + y), c)
+
+    flame(45, 55, False)
+    flame(176, 0, True)
+    # tanque: moldura funda e fundo escuro
+    d.rectangle([88, 15, 106, 71], fill=(55, 55, 55, 255))
+    d.line([(88, 71), (106, 71)], fill=(255, 255, 255, 255)); d.line([(106, 15), (106, 71)], fill=(255, 255, 255, 255))
+    d.rectangle([89, 16, 104, 69], fill=(30, 30, 34, 255))
+    # AVGAS (azul, como o 100LL de verdade) e marcas de nível
+    r = random.Random(905)
+    for y in range(54):
+        for x in range(16):
+            v = r.randint(-10, 10)
+            shine = 30 if x in (2, 3) else 0
+            img.putpixel((200 + x, y), (clamp(50 + v + shine), clamp(110 + v + shine), clamp(225 + v), 255))
+    for y in range(0, 54, 9):
+        for x in range(0, 6 if y % 18 == 0 else 3):
+            img.putpixel((216 + x, y), (230, 230, 230, 200))
+    os.makedirs(os.path.join(ASSETS, 'textures', 'gui'), exist_ok=True)
+    img.save(os.path.join(ASSETS, 'textures', 'gui', 'distiller.png'))
+
+
 # ---------------------------------------------------------------- aeronaves
 # Modelos em models/aircraft/ (carregados como modelos adicionais e desenhados pelo AircraftRenderer).
 # Convenção: x e z centrados em 8, nariz para +z, 1 px do modelo = escala/16 bloco (escala em AircraftSpec).
@@ -1328,6 +1522,7 @@ def all_block_names():
     names += ['approach_light', 'rotating_beacon', 'obstruction_light', 'taxiway_sign', 'windsock', 'traffic_cone']
     names += ['hangar_door', 'radar', 'fuel_pump']
     names += HANGAR_BLOCKS
+    names += ['distiller']
     return names
 
 
@@ -1427,6 +1622,10 @@ def gen_data():
         cut('helipad_edge_from_' + n, n, 'helipad_edge')
     shapeless('heliport_beacon', ['redstone_lamp', 'glass', 'iron_ingot', 'white_dye', 'green_dye', 'yellow_dye'],
               'heliport_beacon')
+    # AVGAS
+    shaped('jerrycan', ['II ', 'IRI', 'III'], {'I': 'iron_ingot', 'R': 'red_dye'}, 'jerrycan', 2)
+    shaped('distiller', ['CGC', 'CBC', 'IFI'], {'C': 'copper_ingot', 'G': 'glass', 'B': 'bucket', 'I': 'iron_ingot',
+                                                'F': 'blast_furnace'}, 'distiller')
     # Plantas: montam a construção inteira (o material já vai na receita).
     shaped('blueprint_hangar', ['IDI', 'BPB', 'ILI'], {'I': 'iron_block', 'D': m + 'hangar_door', 'B': 'blue_dye',
                                                        'P': 'paper', 'L': 'glowstone'}, 'blueprint_hangar')
@@ -1506,6 +1705,29 @@ def gen_lang():
     name('helipad_h_side', 'Lateral do H de Heliponto', 'Helipad H Side')
     name('helipad_h_center', 'Centro do H de Heliponto', 'Helipad H Center')
     name('heliport_beacon', 'Farol de Heliponto', 'Heliport Beacon')
+    name('distiller', 'Destilador de AVGAS', 'AVGAS Distiller')
+    pt[f'item.{MOD}.jerrycan'], en[f'item.{MOD}.jerrycan'] = 'Galão Vazio', 'Empty Jerry Can'
+    pt[f'item.{MOD}.avgas'], en[f'item.{MOD}.avgas'] = 'Galão de AVGAS', 'AVGAS Jerry Can'
+    pt.update({
+        'container.aeroporto.distiller': 'Destilador de AVGAS',
+        'aeroporto.distiller.tank': 'AVGAS: %s de %s L',
+        'aeroporto.distiller.tip1': 'Destila carvão, lava, blaze, madeira... em AVGAS (5 carvões = 1 galão).',
+        'aeroporto.distiller.tip2': 'Ponha galões vazios para encher (20 L cada); tanque interno de 60 L.',
+        'aeroporto.distiller.tip3': 'Funil: em cima a matéria-prima, dos lados os galões; embaixo saem os cheios.',
+        'aeroporto.avgas.tip1': 'Gasolina de aviação (20 L). Abastece as aeronaves e o galão vazio volta.',
+        'aeroporto.avgas.tip2': 'Também vale nos aviões do Immersive Aircraft e na fornalha.',
+        'aeroporto.aircraft.needs_avgas': 'Esta aeronave só voa com Galão de AVGAS (feito no Destilador).',
+    })
+    en.update({
+        'container.aeroporto.distiller': 'AVGAS Distiller',
+        'aeroporto.distiller.tank': 'AVGAS: %s of %s L',
+        'aeroporto.distiller.tip1': 'Distills coal, lava, blaze, wood... into AVGAS (5 coal = 1 jerry can).',
+        'aeroporto.distiller.tip2': 'Put empty jerry cans in to fill (20 L each); 60 L internal tank.',
+        'aeroporto.distiller.tip3': 'Hoppers: raw fuel on top, jerry cans on the sides; full cans come out below.',
+        'aeroporto.avgas.tip1': 'Aviation gasoline (20 L). Refuels aircraft and gives the empty can back.',
+        'aeroporto.avgas.tip2': 'Also works in Immersive Aircraft planes and in furnaces.',
+        'aeroporto.aircraft.needs_avgas': 'This aircraft only flies on AVGAS jerry cans (made in the Distiller).',
+    })
     bp = {'hangar': ('Planta de Hangar (Avião)', 'Hangar Blueprint (Plane)',
                      'Cabe o avião (asa de 7 blocos).', 'Fits the plane (7-block wingspan).'),
           'small_hangar': ('Planta de Hangar Pequeno', 'Small Hangar Blueprint',
@@ -1556,7 +1778,7 @@ def gen_lang():
         pt[f'key.{MOD}.{k}'], en[f'key.{MOD}.{k}'] = p_, e
     pt.update({
         'aeroporto.aircraft.tip_place': 'Clique no chão para colocar; clique na aeronave para embarcar (agachar desembarca).',
-        'aeroporto.aircraft.tip_fuel': 'Abasteça com combustível na mão (Shift: o monte todo) ou na bomba.',
+        'aeroporto.aircraft.tip_fuel': 'Abasteça com Galão de AVGAS na mão (Shift: todos) ou na bomba.',
         'aeroporto.aircraft.tip_repair': 'Barra de ferro conserta. Bater nela desmonta de volta em item (com o dano e o combustível).',
         'aeroporto.aircraft.condition': 'Estrutura: %s%% · Combustível: %s%%',
         'aeroporto.aircraft.no_space': 'Sem espaço para a aeronave aqui.',
@@ -1578,7 +1800,7 @@ def gen_lang():
     })
     en.update({
         'aeroporto.aircraft.tip_place': 'Click the ground to place; click the aircraft to board.',
-        'aeroporto.aircraft.tip_fuel': 'Refuel with fuel in hand (Shift: whole stack) or at the fuel pump.',
+        'aeroporto.aircraft.tip_fuel': 'Refuel with AVGAS jerry cans in hand (Shift: all) or at the fuel pump.',
         'aeroporto.aircraft.tip_repair': 'Iron ingots repair it. Hitting it takes it back as an item (damage and fuel kept).',
         'aeroporto.aircraft.condition': 'Structure: %s%% · Fuel: %s%%',
         'aeroporto.aircraft.no_space': 'Not enough room for the aircraft here.',
@@ -1656,6 +1878,10 @@ if __name__ == '__main__':
     gen_hangar_textures()
     gen_hangar_models()
     gen_light_switch_models()
+    gen_distiller_textures()
+    gen_distiller_models()
+    gen_jerrycan_icons()
+    gen_distiller_gui()
     gen_blueprint_icons()
     gen_aircraft_textures()
     gen_palette_textures()

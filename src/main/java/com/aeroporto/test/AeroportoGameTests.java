@@ -151,25 +151,65 @@ public class AeroportoGameTests {
         fallsAndLands(h, Aeroporto.DRONE.get());
     }
 
-    /** A bomba abastece as aeronaves do mod; balde de lava devolve o balde vazio. */
+    /** A bomba abastece as aeronaves do mod com AVGAS e guarda os galões vazios; carvão fica (é dos aviões do IA). */
     @GameTest(template = "empty8", timeoutTicks = 120)
     public static void pumpRefuelsPlane(GameTestHelper h) {
         floor(h);
         BlockPos pos = new BlockPos(1, 1, 1);
         h.setBlock(pos, Aeroporto.FUEL_PUMP.get());
         FuelPumpBlockEntity pump = (FuelPumpBlockEntity) h.getBlockEntity(pos);
-        pump.setItem(0, new ItemStack(Items.LAVA_BUCKET));
+        pump.setItem(0, new ItemStack(Aeroporto.AVGAS.get(), 2));
         pump.setItem(1, new ItemStack(Items.COAL, 8));
         PlaneEntity plane = h.spawn(Aeroporto.PLANE.get(), new BlockPos(5, 1, 5));
-        int expected = 20000 + 8 * 1600;
+        int expected = 2 * com.aeroporto.fuel.Avgas.AIRCRAFT_FUEL;
         h.startSequence()
                 .thenWaitUntil(() -> { if (plane.getFuel() < expected) h.fail("combustível " + plane.getFuel()); })
                 .thenExecute(() -> {
                     if (plane.getFuel() != expected) h.fail("combustível esperado " + expected + ", veio " + plane.getFuel());
-                    if (!pump.getItem(0).is(Items.BUCKET)) h.fail("balde não voltou: " + pump.getItem(0));
-                    if (!pump.getItem(1).isEmpty()) h.fail("sobrou carvão: " + pump.getItem(1));
+                    int empties = 0;
+                    for (int i = 0; i < FuelPumpBlockEntity.SIZE; i++) {
+                        if (pump.getItem(i).is(Aeroporto.JERRYCAN.get())) empties += pump.getItem(i).getCount();
+                        if (pump.getItem(i).is(Aeroporto.AVGAS.get())) h.fail("sobrou AVGAS");
+                    }
+                    if (empties != 2) h.fail("galões vazios na bomba: " + empties);
+                    if (pump.getItem(1).getCount() != 8) h.fail("o avião do mod usou carvão");
                 })
                 .thenSucceed();
+    }
+
+    /** Destilador: balde de lava vira 50 L de AVGAS, enche 2 galões, sobram 10 L no tanque e o balde volta. */
+    @GameTest(template = "empty8", timeoutTicks = 700)
+    public static void distillerMakesAvgas(GameTestHelper h) {
+        BlockPos pos = new BlockPos(2, 1, 2);
+        h.setBlock(pos, Aeroporto.DISTILLER.get());
+        var d = (com.aeroporto.block.entity.DistillerBlockEntity) h.getBlockEntity(pos);
+        if (d.canPlaceItem(0, new ItemStack(Aeroporto.AVGAS.get()))) h.fail("AVGAS entrou como matéria-prima");
+        d.setItem(0, new ItemStack(Items.LAVA_BUCKET));
+        d.setItem(1, new ItemStack(Aeroporto.JERRYCAN.get(), 3));
+        h.runAfterDelay(20, () -> {
+            if (!h.getBlockState(pos).getValue(com.aeroporto.block.DistillerBlock.LIT)) h.fail("não acendeu destilando");
+        });
+        h.succeedWhen(() -> {
+            if (d.getItem(2).getCount() != 2) h.fail("galões cheios: " + d.getItem(2));
+            if (d.tankMl() != 10_000) h.fail("tanque: " + d.tankMl());
+            if (!d.getItem(0).is(Items.BUCKET)) h.fail("balde não voltou");
+            if (d.getItem(1).getCount() != 1) h.fail("galões vazios: " + d.getItem(1));
+        });
+    }
+
+    /** Aeronave do mod recusa carvão; AVGAS enche e devolve o galão. */
+    @GameTest(template = "empty8")
+    public static void aircraftOnlyTakesAvgas(GameTestHelper h) {
+        floor(h);
+        PlaneEntity plane = h.spawn(Aeroporto.PLANE.get(), new BlockPos(4, 1, 4));
+        plane.setFuel(0);
+        net.minecraft.world.SimpleContainer box = new net.minecraft.world.SimpleContainer(new ItemStack(Items.COAL_BLOCK),
+                new ItemStack(Aeroporto.AVGAS.get()));
+        if (plane.acceptFuelItem(box, 0)) h.fail("aceitou bloco de carvão");
+        if (!plane.acceptFuelItem(box, 1)) h.fail("recusou AVGAS");
+        if (plane.getFuel() != com.aeroporto.fuel.Avgas.AIRCRAFT_FUEL) h.fail("combustível " + plane.getFuel());
+        if (!box.getItem(1).is(Aeroporto.JERRYCAN.get())) h.fail("galão não voltou");
+        h.succeed();
     }
 
     /** Jogador desmonta a aeronave em poucos golpes e recebe o item de volta. */

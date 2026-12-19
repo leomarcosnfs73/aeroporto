@@ -75,6 +75,11 @@ public final class AircraftClient {
         }
 
         @SubscribeEvent
+        public static void setup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
+            event.enqueueWork(() -> net.minecraft.client.gui.screens.MenuScreens.register(Aeroporto.DISTILLER_MENU.get(), DistillerScreen::new));
+        }
+
+        @SubscribeEvent
         public static void overlays(RegisterGuiOverlaysEvent event) {
             event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "aircraft_hud", (gui, graphics, partialTick, width, height) -> drawHud(graphics, width, height));
         }
