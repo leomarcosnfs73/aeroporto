@@ -9,6 +9,42 @@
   "elements": [
     {
       "from": [
+        6,
+        6,
+        6
+      ],
+      "to": [
+        10,
+        9,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lens"
+        },
+        "east": {
+          "texture": "#lens"
+        },
+        "south": {
+          "texture": "#lens"
+        },
+        "west": {
+          "texture": "#lens"
+        },
+        "up": {
+          "texture": "#lens"
+        },
+        "down": {
+          "texture": "#lens"
+        }
+      },
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "from": [
         5,
         0,
         5
@@ -74,42 +110,6 @@
     },
     {
       "from": [
-        6,
-        6,
-        6
-      ],
-      "to": [
-        10,
-        9,
-        10
-      ],
-      "faces": {
-        "north": {
-          "texture": "#lens"
-        },
-        "east": {
-          "texture": "#lens"
-        },
-        "south": {
-          "texture": "#lens"
-        },
-        "west": {
-          "texture": "#lens"
-        },
-        "up": {
-          "texture": "#lens"
-        },
-        "down": {
-          "texture": "#lens"
-        }
-      },
-      "forge_data": {
-        "block_light": 15,
-        "sky_light": 15
-      }
-    },
-    {
-      "from": [
         6.5,
         9,
         6.5
@@ -140,5 +140,24 @@
         }
       }
     }
-  ]
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        1.1,
+        1.1,
+        1.1
+      ]
+    }
+  }
 }

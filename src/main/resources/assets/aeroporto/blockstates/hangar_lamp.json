@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "lit=true": {
       "model": "aeroporto:block/hangar_lamp"
+    },
+    "lit=false": {
+      "model": "aeroporto:block/hangar_lamp_off"
     }
   }
 }

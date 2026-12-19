@@ -12,6 +12,7 @@ import com.aeroporto.block.RadarBlock;
 import com.aeroporto.block.entity.FuelPumpBlockEntity;
 import com.aeroporto.block.entity.RadarBlockEntity;
 import com.aeroporto.block.LampBlock;
+import com.aeroporto.block.LightBlock;
 import com.aeroporto.block.MarkingBlock;
 import com.aeroporto.block.TaxiSignBlock;
 import com.aeroporto.block.WindsockBlock;
@@ -99,15 +100,15 @@ public class Aeroporto {
     private static final VoxelShape EDGE_LIGHT_SHAPE = Block.box(5, 0, 5, 11, 10, 11);
 
     static {
-        for (String c : LIGHT_COLORS) block("edge_light_" + c, () -> new LampBlock(light(10), EDGE_LIGHT_SHAPE));
+        for (String c : LIGHT_COLORS) block("edge_light_" + c, () -> new LightBlock(light(10), EDGE_LIGHT_SHAPE));
     }
 
     public static final RegistryObject<ApproachLightBlock> APPROACH_LIGHT = block("approach_light",
             () -> new ApproachLightBlock(light(9)));
-    public static final RegistryObject<LampBlock> ROTATING_BEACON = block("rotating_beacon",
-            () -> new LampBlock(light(13), Block.box(4, 0, 4, 12, 10, 12)));
-    public static final RegistryObject<LampBlock> OBSTRUCTION_LIGHT = block("obstruction_light",
-            () -> new LampBlock(light(7), Block.box(5.5, 0, 5.5, 10.5, 7.5, 10.5)));
+    public static final RegistryObject<LightBlock> ROTATING_BEACON = block("rotating_beacon",
+            () -> new LightBlock(light(13), Block.box(4, 0, 4, 12, 10, 12)));
+    public static final RegistryObject<LightBlock> OBSTRUCTION_LIGHT = block("obstruction_light",
+            () -> new LightBlock(light(7), Block.box(5.5, 0, 5.5, 10.5, 7.5, 10.5)));
 
     // ---------- Sinalização ----------
     public static final RegistryObject<TaxiSignBlock> TAXIWAY_SIGN = block("taxiway_sign",
@@ -149,16 +150,16 @@ public class Aeroporto {
     public static final RegistryObject<MarkingBlock> HANGAR_FLOOR_LINE = block("hangar_floor_line",
             () -> new MarkingBlock(floor(MapColor.STONE)));
     public static final RegistryObject<Block> HAZARD_STRIPES = block("hazard_stripes", () -> new Block(floor(MapColor.COLOR_YELLOW)));
-    public static final RegistryObject<LampBlock> HANGAR_LAMP = block("hangar_lamp",
-            () -> new LampBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0F)
-                    .sound(SoundType.LANTERN).noOcclusion().lightLevel(s -> 15), Block.box(4, 8, 4, 12, 16, 12)));
+    public static final RegistryObject<LightBlock> HANGAR_LAMP = block("hangar_lamp",
+            () -> new LightBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0F)
+                    .sound(SoundType.LANTERN).noOcclusion().lightLevel(s -> LightBlock.emission(s, 15)), Block.box(4, 8, 4, 12, 16, 12)));
     public static final RegistryObject<Block> HELIPAD_CONCRETE = block("helipad_concrete", () -> new Block(floor(MapColor.COLOR_GREEN)));
     public static final RegistryObject<MarkingBlock> HELIPAD_EDGE = block("helipad_edge", () -> new MarkingBlock(floor(MapColor.COLOR_GREEN)));
     public static final RegistryObject<MarkingBlock> HELIPAD_CORNER = block("helipad_corner", () -> new MarkingBlock(floor(MapColor.COLOR_GREEN)));
     public static final RegistryObject<MarkingBlock> HELIPAD_H_SIDE = block("helipad_h_side", () -> new MarkingBlock(floor(MapColor.COLOR_GREEN)));
     public static final RegistryObject<MarkingBlock> HELIPAD_H_CENTER = block("helipad_h_center", () -> new MarkingBlock(floor(MapColor.COLOR_GREEN)));
-    public static final RegistryObject<LampBlock> HELIPORT_BEACON = block("heliport_beacon",
-            () -> new LampBlock(light(13), Block.box(4, 0, 4, 12, 10, 12)));
+    public static final RegistryObject<LightBlock> HELIPORT_BEACON = block("heliport_beacon",
+            () -> new LightBlock(light(13), Block.box(4, 0, 4, 12, 10, 12)));
 
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<RadarBlockEntity>> RADAR_BE = BLOCK_ENTITIES.register("radar",
@@ -256,6 +257,6 @@ public class Aeroporto {
 
     private static BlockBehaviour.Properties light(int level) {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.8F).sound(SoundType.LANTERN)
-                .noOcclusion().lightLevel(s -> level);
+                .noOcclusion().lightLevel(s -> LightBlock.emission(s, level));
     }
 }

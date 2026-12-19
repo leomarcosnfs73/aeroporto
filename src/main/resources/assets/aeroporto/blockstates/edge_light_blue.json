@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "lit=true": {
       "model": "aeroporto:block/edge_light_blue"
+    },
+    "lit=false": {
+      "model": "aeroporto:block/edge_light_blue_off"
     }
   }
 }

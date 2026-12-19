@@ -221,10 +221,10 @@ def gen_light_textures():
         save('lens_' + name, lens(c))
 
     # Luz de aproximação: 2 quadros (apagada, flash) e 8 fases com o flash em momentos diferentes.
-    strobe = strip([lens((80, 82, 95), 0.9), lens((255, 255, 255))])
+    strobe = strip([lens((255, 255, 255)), lens((80, 82, 95), 0.9)])   # quadro 0 aceso (ícone e Distant Horizons)
     cycle = 12  # 8 fases + pausa
     for p in range(8):
-        frames = [1 if i == p else 0 for i in range(cycle)]
+        frames = [0 if i == p else 1 for i in range(cycle)]
         save(f'approach_light_{p}', strobe, {'frametime': 2, 'frames': frames})
 
     # Farol rotativo: feixe branco e, do lado oposto, verde. Cada lateral tem a animação deslocada
@@ -243,8 +243,8 @@ def gen_light_textures():
     save('beacon_top', flat((40, 42, 46), 3, 13))
 
     # Luz de obstáculo: vermelha, pisca devagar.
-    save('obstruction_light', strip([lens((90, 20, 20), 0.9), lens((255, 40, 30))]),
-         {'frames': [{'index': 1, 'time': 20}, {'index': 0, 'time': 20}]})
+    save('obstruction_light', strip([lens((255, 40, 30)), lens((90, 20, 20), 0.9)]),
+         {'frames': [{'index': 0, 'time': 20}, {'index': 1, 'time': 20}]})
 
     # Biruta e cone.
     save('windsock_orange', flat((240, 112, 30), 6, 20))
@@ -768,10 +768,10 @@ def gen_hangar_textures():
     save('helipad_h_side', painted_on(pad, lambda x, y: x >= 6, WHITE))
     save('helipad_h_center', painted_on(pad, lambda x, y: 5 <= y <= 10, WHITE))
     # Farol de heliponto: branco, verde e amarelo em sequência (padrão de heliponto).
-    off, w, g, yl = lens((70, 74, 70), 0.9), lens((255, 255, 255)), lens((60, 255, 90)), lens((255, 210, 40))
-    save('heliport_beacon', strip([off, w, g, yl]), {'frames': [
-        {'index': 1, 'time': 3}, {'index': 0, 'time': 3}, {'index': 2, 'time': 3}, {'index': 0, 'time': 3},
-        {'index': 3, 'time': 3}, {'index': 0, 'time': 25}]})
+    w, off, g, yl = lens((255, 255, 255)), lens((70, 74, 70), 0.9), lens((60, 255, 90)), lens((255, 210, 40))
+    save('heliport_beacon', strip([w, off, g, yl]), {'frames': [
+        {'index': 0, 'time': 3}, {'index': 1, 'time': 3}, {'index': 2, 'time': 3}, {'index': 1, 'time': 3},
+        {'index': 3, 'time': 3}, {'index': 1, 'time': 25}]})
 
 
 STAIRS_Y = {'east': 0, 'south': 90, 'west': 180, 'north': 270}
@@ -849,6 +849,50 @@ def gen_hangar_models():
             el([6, 9, 6], [10, 10, 10], '#metal')]})
     simple('heliport_beacon')
     item_model('heliport_beacon', f'{MOD}:block/heliport_beacon')
+
+
+# Luzes que acendem e apagam com a mão vazia (propriedade lit). Ícone maior no inventário: (escala, subida em px).
+SWITCH_LIGHTS = {**{'edge_light_' + c: (1.1, 3) for c in LIGHT_COLORS},
+                 'obstruction_light': (1.2, 4), 'rotating_beacon': (0.95, 2.5), 'heliport_beacon': (0.95, 2.5),
+                 'hangar_lamp': (1.0, -4)}
+
+
+def dim_texture(name):
+    """Versão apagada de uma lente: o 1º quadro escurecido e acinzentado, sem animação."""
+    from PIL import Image
+    src = Image.open(os.path.join(TEX, name + '.png')).convert('RGBA').crop((0, 0, 16, 16))
+    px = src.load()
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = px[x, y]
+            gray = (r + g + b) / 3
+            px[x, y] = (clamp(r * 0.22 + gray * 0.12 + 18), clamp(g * 0.22 + gray * 0.12 + 18),
+                        clamp(b * 0.22 + gray * 0.12 + 20), a)
+    save(name + '_off', src)
+    return name + '_off'
+
+
+def gen_light_switch_models():
+    """Para cada luz: lente como 1º elemento (o Distant Horizons tira a cor da LOD do 1º elemento), ícone maior,
+    modelo apagado (lente escura, sem brilho) e blockstate com lit=true/false."""
+    for n, (scale, up) in SWITCH_LIGHTS.items():
+        path = os.path.join(ASSETS, 'models', 'block', n + '.json')
+        m = json.load(open(path, encoding='utf-8'))
+        m['elements'].sort(key=lambda e: 0 if 'forge_data' in e else 1)
+        m['display'] = {'gui': {'rotation': [30, 225, 0], 'translation': [0, up, 0], 'scale': [scale] * 3}}
+        model(n, m)
+        off = json.loads(json.dumps(m))
+        off.pop('display')
+        glow_vars = {f['texture'][1:] for e in m['elements'] if 'forge_data' in e
+                     for f in e['faces'].values()} - {'metal', 'top', 'pole', 'particle'}
+        for var in glow_vars:
+            tex = m['textures'][var].split('/')[-1]
+            off['textures'][var] = t(dim_texture(tex))
+        for e in off['elements']:
+            e.pop('forge_data', None)
+        model(n + '_off', off)
+        blockstate(n, {'variants': {'lit=true': {'model': f'{MOD}:block/{n}'},
+                                    'lit=false': {'model': f'{MOD}:block/{n}_off'}}})
 
 
 def gen_blueprint_icons():
@@ -1478,6 +1522,7 @@ def gen_lang():
         'aeroporto.blueprint.tip3': 'Precisa do espaço livre; grama, flores e folhas saem sozinhas.',
         'aeroporto.blueprint.blocked': '%s bloco(s) no caminho, marcados com partículas (o primeiro em %s, %s, %s).',
         'aeroporto.blueprint.built': 'Construção montada!',
+        'aeroporto.light.tip': 'Mão vazia: acende e apaga.',
     })
     en.update({
         'aeroporto.blueprint.size': 'Takes %s wide × %s deep × %s high.',
@@ -1486,6 +1531,7 @@ def gen_lang():
         'aeroporto.blueprint.tip3': 'Needs clear space; grass, flowers and leaves are removed.',
         'aeroporto.blueprint.blocked': '%s block(s) in the way, marked with particles (first at %s, %s, %s).',
         'aeroporto.blueprint.built': 'Built!',
+        'aeroporto.light.tip': 'Empty hand: switches it on and off.',
     })
 
     for n, p_, e in (('plane', 'Avião Monomotor', 'Single-Engine Plane'), ('helicopter', 'Helicóptero', 'Helicopter'),
@@ -1609,6 +1655,7 @@ if __name__ == '__main__':
     gen_structure_models()
     gen_hangar_textures()
     gen_hangar_models()
+    gen_light_switch_models()
     gen_blueprint_icons()
     gen_aircraft_textures()
     gen_palette_textures()

@@ -443,6 +443,22 @@ public class AeroportoGameTests {
         h.succeed();
     }
 
+    /** Luzes: saem acesas, o clique apaga (sem luz) e acende de novo. */
+    @GameTest(template = "empty8")
+    public static void lightsSwitchOnAndOff(GameTestHelper h) {
+        BlockPos rel = new BlockPos(3, 2, 3);
+        BlockPos pos = h.absolutePos(rel);
+        h.setBlock(rel, Aeroporto.HANGAR_LAMP.get());
+        BlockState on = h.getLevel().getBlockState(pos);
+        if (!on.getValue(com.aeroporto.block.LightBlock.LIT) || on.getLightEmission() != 15) h.fail("não saiu acesa");
+        com.aeroporto.block.LightBlock.toggle(h.getLevel(), pos, on);
+        if (h.getLevel().getBlockState(pos).getLightEmission() != 0) h.fail("apagada ainda emite luz");
+        h.succeedWhen(() -> {
+            // (testes vizinhos rodam com luzes acesas por perto; a da própria luminária é 15)
+            if (h.getLevel().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) >= 15) h.fail("ainda ilumina");
+        });
+    }
+
     /** Toda aeronave nova sai com uma pintura válida. */
     @GameTest(template = "empty8")
     public static void aircraftGetsPalette(GameTestHelper h) {

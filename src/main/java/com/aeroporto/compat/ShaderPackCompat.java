@@ -34,13 +34,19 @@ public final class ShaderPackCompat {
         StringBuilder yellowSigns = new StringBuilder();
         for (int i = 0; i <= 12; i++) yellowSigns.append(NS).append("taxiway_sign:symbol=").append(i).append(' ');
         // Luzes brancas
-        ENTRIES.put("21000", NS + "edge_light_white " + NS + "approach_light " + NS + "rotating_beacon " + NS + "hangar_lamp " + NS + "heliport_beacon");
+        // Luzes que apagam com clique entram só acesas (LIT): apagadas não brilham no shader.
+        ENTRIES.put("21000", lit("edge_light_white") + NS + "approach_light " + lit("rotating_beacon") + lit("hangar_lamp")
+                + lit("heliport_beacon").trim());
         // Vermelhas (inclui a placa PARE)
-        ENTRIES.put("21004", NS + "edge_light_red " + NS + "obstruction_light " + NS + "taxiway_sign:symbol=13");
+        ENTRIES.put("21004", lit("edge_light_red") + lit("obstruction_light") + NS + "taxiway_sign:symbol=13");
         // Amarelas (placas de posição e direção)
-        ENTRIES.put("21008", NS + "edge_light_yellow " + yellowSigns.toString().trim());
-        ENTRIES.put("21012", NS + "edge_light_green");
-        ENTRIES.put("21018", NS + "edge_light_blue");
+        ENTRIES.put("21008", lit("edge_light_yellow") + yellowSigns.toString().trim());
+        ENTRIES.put("21012", lit("edge_light_green").trim());
+        ENTRIES.put("21018", lit("edge_light_blue").trim());
+    }
+
+    private static String lit(String block) {
+        return NS + block + ":lit=true ";
     }
 
     private static final Pattern OLD_TOKENS = Pattern.compile(Pattern.quote(NS) + "[^\\s\\\\]+[ \\t]?");

@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "lit=true": {
       "model": "aeroporto:block/heliport_beacon"
+    },
+    "lit=false": {
+      "model": "aeroporto:block/heliport_beacon_off"
     }
   }
 }

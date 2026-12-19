@@ -149,6 +149,10 @@ abastecidas. Uma "mangueira" de partículas laranja aparece
 
 As animações (sequência, farol, luz de obstáculo) são texturas animadas: não usam ticks nem recalculam a luz do mundo.
 
+**Acender e apagar:** Luzes de Borda, Luz de Obstáculo, Farol Rotativo, Farol de Heliponto e Luminária de Hangar
+saem acesas; clique com a mão vazia para apagar ou acender (som de alavanca). Apagadas não iluminam e a lente fica
+escura. A Luz de Aproximação não apaga: o clique dela ajusta a fase da sequência.
+
 ## Compatibilidade
 
 ### Shaders (Oculus + Complementary / Euphoria Patches)
@@ -157,7 +161,7 @@ shaderpack **extraído em pasta** no padrão Euphoria Patches (ex.: `Complementa
 
 | ID do shader | Blocos |
 |---|---|
-| `21000` branca | Luz de Borda Branca, Luz de Aproximação, Farol Rotativo |
+| `21000` branca | Luz de Borda Branca, Luz de Aproximação, Farol Rotativo, Luminária de Hangar, Farol de Heliponto |
 | `21004` vermelha | Luz de Borda Vermelha, Luz de Obstáculo, Placa PARE |
 | `21008` amarela | Luz de Borda Amarela, Placas de posição e direção |
 | `21012` verde | Luz de Borda Verde |
@@ -167,7 +171,14 @@ Com isso as luzes ganham luz colorida e brilho calculado pelos pixels claros da 
 animadas brilha, o quadro apagado não). A correção é idempotente e é refeita a cada abertura, então vale também
 para as pastas novas que o Euphoria Patcher cria quando atualiza. A cópia original fica em
 `block.properties.aeroporto-backup`. Shaderpacks em `.zip` (ex.: Photon) não são alterados.
-Código: `compat/ShaderPackCompat.java`.
+Código: `compat/ShaderPackCompat.java`. As luzes que apagam entram só no estado aceso (`:lit=true`), então
+apagadas não brilham no shader.
+
+### Distant Horizons
+Não precisa de nada. Nas LODs (o terreno distante), o DH trata como luminoso todo bloco cujo estado emite luz,
+então as luzes acesas brilham ao longe e as apagadas não. A cor da luz na LOD vem do primeiro elemento do modelo,
+que nas luzes é a lente. Como as luzes têm colisão, elas entram nas LODs mesmo com a opção padrão do modpack
+`blocksToIgnore = "NON_COLLIDING"`.
 
 ### Physics Mod
 Não precisa de nada: a física de quebra usa o modelo 3D do bloco, e os blocos do mod seguem a regra principal

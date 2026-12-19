@@ -2,11 +2,11 @@
   "animation": {
     "frames": [
       {
-        "index": 1,
+        "index": 0,
         "time": 3
       },
       {
-        "index": 0,
+        "index": 1,
         "time": 3
       },
       {
@@ -14,7 +14,7 @@
         "time": 3
       },
       {
-        "index": 0,
+        "index": 1,
         "time": 3
       },
       {
@@ -22,7 +22,7 @@
         "time": 3
       },
       {
-        "index": 0,
+        "index": 1,
         "time": 25
       }
     ]
