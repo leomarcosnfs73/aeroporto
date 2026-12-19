@@ -333,6 +333,14 @@ public abstract class AircraftEntity extends Entity {
     /** Depois de mover (quem controla): trata colisões que param a aeronave. */
     protected void afterMove(Vec3 attempted) {}
 
+    /** Um tick de física com comandos dados (como se houvesse piloto). Usado pelos testes automáticos. */
+    public void simulateTick(AircraftInput in, boolean engine) {
+        flightTick(in, engine);
+        Vec3 before = getDeltaMovement();
+        move(MoverType.SELF, before);
+        afterMove(before);
+    }
+
     /** Motor ligado: há piloto e combustível (ou piloto no criativo). Vale no cliente também, para o som. */
     public boolean isEngineRunning() {
         return getControllingPassenger() instanceof Player p && (getFuel() > 0 || p.isCreative());

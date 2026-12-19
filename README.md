@@ -36,7 +36,7 @@ velocidade, altitude, potência/rotor, combustível, estrutura, trem de pouso e 
 
 | Tecla | Avião | Helicóptero / Drone |
 |---|---|---|
-| W / S | acelera / desacelera (S parado no chão = freio) | sobe / desce (soltando, fica pairando) |
+| W / S | acelera / desacelera (S com potência zero no chão: freia e, parado, dá ré até ~7 km/h) | sobe / desce (soltando, fica pairando) |
 | A / D | leme (no chão, vira a roda do nariz) | gira no próprio eixo |
 | Numpad 5 / Numpad 8 | nariz para cima / para baixo | inclina para trás (freia) / para frente (anda) |
 | Numpad 4 / Numpad 6 | rola para a esquerda / direita (a inclinação faz a curva) | inclina para os lados |

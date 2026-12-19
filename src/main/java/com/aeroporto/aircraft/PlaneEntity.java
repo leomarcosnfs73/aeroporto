@@ -22,6 +22,8 @@ public class PlaneEntity extends AircraftEntity {
     static final double TAKEOFF = 0.85;     // sustentação total
     static final double STALL = 0.5;        // abaixo disso não sustenta
     /** Ângulo de ataque em que a asa perde sustentação (estol) e em que o aviso começa a soar. */
+    /** Ré no chão (S com potência zero, depois de parar): no máximo ~7 km/h. */
+    static final double REVERSE_MAX = 0.1;
     static final float CRITICAL_AOA = 18F;
     static final float WARNING_AOA = 10F;   // ~1 s antes do estol numa subida forçada
     /** Perto do chão com o trem baixado (aproximação/arredondamento): só estola se ficar devagar demais. */
@@ -145,10 +147,20 @@ public class PlaneEntity extends AircraftEntity {
         speed += Math.sin(getXRot() * Mth.DEG_TO_RAD) * (getXRot() < 0 ? 0.04 : 0.012);
         if (ground) {
             speed *= 0.994;
-            if (in.back() && throttle <= 0.01F) speed *= 0.92;     // freio
-            if (!engine) speed *= 0.85;                            // sem piloto: freio de estacionamento
+            boolean holdBack = in.back() && throttle <= 0.01F;
+            if (holdBack && speed > 0.02) speed *= 0.92;                       // freio
+            else if (holdBack && engine && gearDown) {
+                speed = Math.max(-REVERSE_MAX, Math.min(speed, 0) - 0.004);    // parado: S engata a ré
+            } else if (speed < 0) {
+                speed *= 0.85;                                                 // soltou o S: para a ré
+                if (speed > -0.005) speed = 0;
+            }
+            if (!engine) speed *= 0.85;                                        // sem piloto: freio de estacionamento
         }
-        speed = Mth.clamp(speed, 0, max * 1.4);
+        // onGround() pisca ao taxiar; "nas rodas" olha o chão logo abaixo para a ré não zerar a cada tick.
+        boolean onWheels = ground || nearGround(0.4);
+        if (!ground && onWheels && speed < 0) speed = Math.max(speed, -REVERSE_MAX);
+        speed = Mth.clamp(speed, onWheels ? -REVERSE_MAX : 0, max * 1.4);
 
         // Rolagem (Numpad 4/6) com nivelamento automático
         float rollIn = ground ? 0 : in.roll();
@@ -191,6 +203,9 @@ public class PlaneEntity extends AircraftEntity {
     @Override
     protected void followRemoteState(Vec3 observedVelocity) {
         speed = observedVelocity.length();
+        // Andando de ré no chão: a velocidade aponta para trás do nariz.
+        Vec3 nose = Vec3.directionFromRotation(0, getYRot());
+        if (observedVelocity.x * nose.x + observedVelocity.z * nose.z < 0) speed = -Math.min(speed, REVERSE_MAX);
         fallSpeed = 0;
     }
 

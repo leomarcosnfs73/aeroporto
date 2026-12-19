@@ -347,6 +347,30 @@ public class AeroportoGameTests {
         h.succeed();
     }
 
+    /** Avião no chão: S com potência zero freia, para e depois anda de ré devagar; soltando, para. */
+    @GameTest(template = "empty8", timeoutTicks = 200)
+    public static void planeReversesOnGround(GameTestHelper h) {
+        floor(h);
+        AircraftEntity e = h.spawn(Aeroporto.PLANE.get(), new BlockPos(4, 1, 4));
+        PlaneEntity plane = (PlaneEntity) e;
+        com.aeroporto.aircraft.AircraftInput back = new com.aeroporto.aircraft.AircraftInput(false, true, false, false, false, false, false, false);
+        h.runAfterDelay(5, () -> {
+            Vec3 start = plane.position();
+            Vec3 nose = Vec3.directionFromRotation(0, plane.getYRot());
+            for (int i = 0; i < 40; i++) {
+                plane.simulateTick(back, true);
+            }
+            Vec3 moved = plane.position().subtract(start);
+            double along = moved.x * nose.x + moved.z * nose.z;
+            if (along > -0.5) h.fail("não andou de ré: " + along + " chão=" + plane.onGround() + " trem=" + plane.isGearDown() + " vel=" + plane.getDeltaMovement() + " colH=" + plane.horizontalCollision);
+            double kmh = plane.getDeltaMovement().horizontalDistance() * 72;
+            if (kmh > 7.5) h.fail("ré rápida demais: " + kmh + " km/h");
+            for (int i = 0; i < 40; i++) plane.simulateTick(com.aeroporto.aircraft.AircraftInput.NONE, true);
+            if (plane.getDeltaMovement().horizontalDistance() > 0.01) h.fail("não parou ao soltar o S");
+            h.succeed();
+        });
+    }
+
     /** Toda aeronave nova sai com uma pintura válida. */
     @GameTest(template = "empty8")
     public static void aircraftGetsPalette(GameTestHelper h) {
