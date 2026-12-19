@@ -220,6 +220,50 @@ public class AeroportoGameTests {
         h.succeed();
     }
 
+    /**
+     * O makeMockPlayer do vanilla finge ser o jogador local (o servidor simularia o voo); este piloto é "remoto", como
+     * um jogador de verdade, cujo jogo é quem simula e manda o estado.
+     */
+    private static Player remotePilot(GameTestHelper h) {
+        return new Player(h.getLevel(), h.absolutePos(new BlockPos(4, 1, 4)), 0F,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "piloto-teste")) {
+            @Override public boolean isSpectator() { return false; }
+            @Override public boolean isCreative() { return false; }
+        };
+    }
+
+    /**
+     * Servidor atrasado ("Can't keep up!"): ao recuperar, aplica de uma vez os movimentos que o piloto mandou e o avião
+     * "pula" dezenas de blocos num tick. Não pode contar como batida (antes destruía o avião no ar).
+     */
+    @GameTest(template = "empty8")
+    public static void serverLagJumpIsNotACrash(GameTestHelper h) {
+        floor(h);
+        AircraftEntity plane = h.spawn(Aeroporto.PLANE.get(), new BlockPos(4, 3, 4));
+        Player pilot = remotePilot(h);
+        float full = plane.getHealth();
+        h.startSequence()
+                .thenExecute(() -> {
+                    if (!pilot.startRiding(plane, true)) h.fail("piloto não embarcou");
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    plane.setPos(plane.getX() + 40, plane.getY(), plane.getZ());   // 40 blocos num tick
+                    plane.horizontalCollision = true;
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    plane.setPos(plane.getX() - 40, plane.getY(), plane.getZ());
+                    plane.horizontalCollision = true;
+                })
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    if (plane.isRemoved()) h.fail("avião destruído pelo pulo de atraso do servidor");
+                    if (plane.getHealth() < full) h.fail("avião levou dano do pulo: " + plane.getHealth() + "/" + full);
+                })
+                .thenSucceed();
+    }
+
     /** Toda aeronave nova sai com uma pintura válida. */
     @GameTest(template = "empty8")
     public static void aircraftGetsPalette(GameTestHelper h) {
@@ -237,13 +281,7 @@ public class AeroportoGameTests {
     public static void helicopterRotorWindsDown(GameTestHelper h) {
         floor(h);
         AircraftEntity heli = h.spawn(Aeroporto.HELICOPTER.get(), new BlockPos(4, 1, 4));
-        // O makeMockPlayer do vanilla finge ser o jogador local (o servidor simularia o voo); aqui o piloto é
-        // "remoto", como um jogador de verdade, cujo jogo é quem simula e manda o estado.
-        Player pilot = new Player(h.getLevel(), h.absolutePos(new BlockPos(4, 1, 4)), 0F,
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "piloto-teste")) {
-            @Override public boolean isSpectator() { return false; }
-            @Override public boolean isCreative() { return false; }
-        };
+        Player pilot = remotePilot(h);
         h.startSequence()
                 .thenExecute(() -> {
                     if (!pilot.startRiding(heli, true)) h.fail("piloto não embarcou");
