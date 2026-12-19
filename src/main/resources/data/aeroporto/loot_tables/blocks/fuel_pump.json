@@ -7,7 +7,20 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "aeroporto:fuel_pump"
+          "name": "aeroporto:fuel_pump",
+          "functions": [
+            {
+              "function": "minecraft:copy_nbt",
+              "source": "block_entity",
+              "ops": [
+                {
+                  "source": "TankMl",
+                  "target": "BlockEntityTag.TankMl",
+                  "op": "replace"
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

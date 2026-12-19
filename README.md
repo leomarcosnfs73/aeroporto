@@ -14,7 +14,7 @@ do GTA V para PC. Tudo fica na aba **LCS Aeroporto** do menu criativo (é també
 | Desgastadas | Versão "Desgastada" de todas as faixas (tinta falhando, asfalto rachado) |
 | Iluminação | Luzes de Borda (branca, azul, vermelha, verde, amarela), Luz de Aproximação Sequencial, Farol Rotativo, Luz de Obstáculo |
 | Sinalização | Placa de Taxiway (A–H, setas, PARE), Biruta, Cone |
-| Estruturas | Portão de Hangar, Radar de Aeródromo, Bomba de Combustível, Destilador de AVGAS |
+| Estruturas | Portão de Hangar, Radar de Aeródromo, Bomba de Combustível (reservatório), Destilador de AVGAS, Destilador Acoplado |
 | Hangar | Chapa Ondulada (cinza, branca, verde-oliva, enferrujada), Telhado de Chapa (+ escada e laje), Viga de Aço, Piso de Hangar (liso e com faixa amarela), Faixa Zebrada, Luminária de Hangar |
 | Heliponto | Piso de Heliponto, Borda, Canto, Lateral e Centro do H, Farol de Heliponto (pisca branco, verde e amarelo); as luzes de perímetro são as Luzes de Borda verdes |
 
@@ -102,8 +102,8 @@ um item que guarda a pintura (aparece no ícone e na dica do item) e volta igual
 | Drone | Grafite, Branco, Furtivo, Obra, Azul, Camuflado |
 
 **Combustível (AVGAS):** as aeronaves do mod só voam com **Galão de AVGAS** (gasolina de aviação, 20 L). Clique
-na aeronave com o galão na mão (Shift: coloca todos) ou estacione a até 6 blocos da Bomba de Combustível; o galão
-vazio volta para você (ou para a bomba). Cada galão põe 12 000 no tanque: o avião em potência máxima gasta 1 por
+na aeronave com o galão na mão (Shift: coloca todos) ou estacione a até 6 blocos da Bomba de Combustível, que
+abastece direto do reservatório dela; o galão vazio volta para você. Cada galão põe 12 000 no tanque: o avião em potência máxima gasta 1 por
 tick, ou seja, 10 min por galão; tanque cheio = 3 galões no avião, 2,5 no helicóptero, 1,7 no drone. Carvão, lava
 etc. não entram direto (aparece um aviso): vão para o Destilador. Sem combustível o motor apaga: o avião plana e
 perde velocidade, o helicóptero desce. No criativo não gasta combustível.
@@ -160,13 +160,17 @@ Teste local: `gradlew runServer` sobe um servidor em `run-server/` (crie `eula.t
   fileira de baixo.
 - **Radar:** a antena gira acima do bloco (uma volta a cada 4 s). Deixe 1 bloco livre em cima e 1,5 para os lados.
   Só visual, sem custo no servidor.
-- **Bomba de Combustível:** clique para abrir os 9 slots e guardar combustível (funis e tubos também colocam,
-  só aceitam combustível). A cada meio segundo ela abastece as aeronaves do Immersive Aircraft num raio de 6 blocos,
-  até 4 itens por vez em cada uma, direto nos slots de combustível. As aeronaves do próprio mod também são
-  abastecidas, mas só com Galão de AVGAS (os galões vazios voltam para a bomba). Uma "mangueira" de partículas laranja aparece
-  ligando a bomba à aeronave. O visor acende enquanto bombeia, e a barra laranja mostra quanto combustível ainda
-  tem. O comparador lê o nível. O que conta como combustível é a regra do próprio Immersive Aircraft (`fuelList` e
-  `acceptVanillaFuel` em `config/immersive_aircraft.json`).
+- **Bomba de Combustível:** é um reservatório de **1000 L de AVGAS** (50 galões). Enche de dois jeitos: com um
+  **Destilador Acoplado** encostado nela, ou pondo Galões de AVGAS no slot de cima da tela (são despejados e o
+  galão vazio sai embaixo). Galão vazio no slot de cima sai cheio embaixo (20 L do tanque): é assim que se leva
+  AVGAS no inventário para viagens longas. A cada meio segundo ela abastece, num raio de 6 blocos, as aeronaves do
+  mod direto do tanque (3 L por vez, o avião enche em ~10 s) e as do Immersive Aircraft com galões de AVGAS nos
+  slots de combustível. Mangueira de partículas azuis até a aeronave, visor aceso enquanto bombeia, barra do visor
+  e comparador mostram o nível; na tela, o tanque mostra os litros. Funis: por cima e pelos lados entram galões,
+  por baixo saem. Quebrada, a bomba guarda o AVGAS no item (aparece na descrição).
+- **Destilador Acoplado:** o Destilador de AVGAS com uma bombinha e um cano atrás; destila no **dobro da
+  velocidade** e manda o AVGAS direto para a bomba encostada (qualquer lado; ao colocar ao lado de uma bomba o cano
+  já vira para ela). Alimente com o mesmo combustível do destilador (carvão, lava, blaze...), à mão ou por funil.
 
 As animações (sequência, farol, luz de obstáculo) são texturas animadas: não usam ticks nem recalculam a luz do mundo.
 
@@ -240,6 +244,7 @@ de blocos (menu do Physics Mod → Blocks). Dá para criar regras próprias por 
 | Planta de Heliponto | `GCG / BPB / GCG`: Luz de Borda verde, concreto verde, corante azul, papel |
 | 2 Galões Vazios | `II_ / IRI / III`: lingotes de ferro com corante vermelho no meio |
 | Destilador de AVGAS | `CGC / CBC / IFI`: lingotes de cobre, vidro, balde, lingotes de ferro, alto-forno embaixo |
+| Destilador Acoplado | `C_C / CDC / IHI`: cobre, Destilador de AVGAS no meio, ferro e funil embaixo |
 | Motor de Aeronave | `IPI / RFR / IPI`: ferro, pistão, redstone, fornalha no centro |
 | Hélice | 4 tábuas em cruz com 1 lingote de ferro no meio |
 | Avião Monomotor | `WGW / IEI / WPW`: lã branca, vidro, ferro, motor no centro, hélice embaixo |

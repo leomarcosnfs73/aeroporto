@@ -22,6 +22,16 @@ public final class Avgas {
 
     private Avgas() {}
 
+    /** Combustível de aeronave que cabe em tantos mL (20 L = 12 000). */
+    public static int unitsFromMl(int ml) {
+        return (int) ((long) ml * AIRCRAFT_FUEL / GALLON_ML);
+    }
+
+    /** mL necessários para tanto combustível de aeronave (arredonda para cima). */
+    public static int mlFromUnits(int units) {
+        return (int) (((long) units * GALLON_ML + AIRCRAFT_FUEL - 1) / AIRCRAFT_FUEL);
+    }
+
     /** Combustível que este item põe numa aeronave do mod (0 = não serve). */
     public static int aircraftFuel(ItemStack stack) {
         return stack.is(Aeroporto.AVGAS.get()) ? AIRCRAFT_FUEL : 0;

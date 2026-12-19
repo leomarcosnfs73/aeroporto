@@ -76,7 +76,10 @@ public final class AircraftClient {
 
         @SubscribeEvent
         public static void setup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
-            event.enqueueWork(() -> net.minecraft.client.gui.screens.MenuScreens.register(Aeroporto.DISTILLER_MENU.get(), DistillerScreen::new));
+            event.enqueueWork(() -> {
+                net.minecraft.client.gui.screens.MenuScreens.register(Aeroporto.DISTILLER_MENU.get(), DistillerScreen::new);
+                net.minecraft.client.gui.screens.MenuScreens.register(Aeroporto.FUEL_PUMP_MENU.get(), FuelPumpScreen::new);
+            });
         }
 
         @SubscribeEvent

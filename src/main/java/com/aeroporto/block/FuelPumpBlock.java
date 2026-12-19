@@ -37,7 +37,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/** Bomba de combustível para as aeronaves do Immersive Aircraft. */
+/** Bomba de combustível: reservatório de AVGAS que abastece aeronaves (do mod e do Immersive Aircraft) e enche galões. */
 public class FuelPumpBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     /** Bombeando agora (visor aceso). */
@@ -119,7 +119,7 @@ public class FuelPumpBlock extends BaseEntityBlock {
     @Override
     @SuppressWarnings("deprecation")
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
-        return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
+        return level.getBlockEntity(pos) instanceof FuelPumpBlockEntity pump ? pump.comparatorLevel() : 0;
     }
 
     @Override
@@ -132,5 +132,11 @@ public class FuelPumpBlock extends BaseEntityBlock {
     public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("aeroporto.fuel_pump.tip1").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("aeroporto.fuel_pump.tip2").withStyle(ChatFormatting.GRAY));
+        // Bomba quebrada guarda o AVGAS no item.
+        net.minecraft.nbt.CompoundTag tag = net.minecraft.world.item.BlockItem.getBlockEntityData(stack);
+        if (tag != null && tag.getInt("TankMl") > 0) {
+            tooltip.add(Component.translatable("aeroporto.fuel_pump.stored", String.format("%.1f", tag.getInt("TankMl") / 1000F))
+                    .withStyle(ChatFormatting.AQUA));
+        }
     }
 }

@@ -79,6 +79,13 @@ public final class ImmersiveAircraftCompat {
         return out;
     }
 
+    /** Quantos galões de AVGAS (até {@code max}) cabem agora nos slots de combustível da aeronave; põe e devolve o número. */
+    public static int refuelWithAvgas(Entity vehicle, int max) {
+        if (max <= 0 || fuelTime(new ItemStack(com.aeroporto.Aeroporto.AVGAS.get())) <= 0) return 0;
+        net.minecraft.world.SimpleContainer cans = new net.minecraft.world.SimpleContainer(new ItemStack(com.aeroporto.Aeroporto.AVGAS.get(), max));
+        return refuel(vehicle, cans, max);
+    }
+
     /** Passa até {@code max} itens de combustível da bomba para os slots de combustível da aeronave. */
     public static int refuel(Entity vehicle, Container pump, int max) {
         if (!isEngineVehicle(vehicle)) return 0;

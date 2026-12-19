@@ -67,6 +67,7 @@
     "aeroporto:helipad_h_side",
     "aeroporto:helipad_h_center",
     "aeroporto:heliport_beacon",
-    "aeroporto:distiller"
+    "aeroporto:distiller",
+    "aeroporto:pump_distiller"
   ]
 }

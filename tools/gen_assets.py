@@ -1057,6 +1057,81 @@ def gen_jerrycan_icons():
                    {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{MOD}:item/{name}'}})
 
 
+def gen_pump_distiller_model():
+    tx = {'particle': t('distiller_copper'), 'copper': t('distiller_copper'), 'column': t('distiller_column'),
+          'base': t('distiller_base'), 'metal': t('metal_dark'), 'body': t('fuel_pump_body')}
+    for on in (False, True):
+        elements = [
+            el([3, 0.5, 0], [13, 3.5, 0.5], '#fire', glow=on),
+            el([0, 0, 0.5], [16, 4, 16], '#base'),
+            el([1, 4, 2], [9, 12, 10], '#copper'),
+            el([2, 12, 3], [8, 14, 9], '#copper'),
+            el([4, 14, 5], [6, 16, 7], '#metal'),
+            el([6, 14.5, 5.5], [12.5, 15.5, 6.5], '#metal'),
+            el([10, 4, 4], [14, 14.5, 8], '#copper', faces={'north': '#column'}),
+            el([10.5, 4, 9], [13.5, 7, 12], '#body'),                                # bombinha vermelha
+            el([11, 7.5, 8], [13, 9.5, 16], '#metal'),                               # cano até a bomba (atrás)
+            el([10.5, 7, 15], [13.5, 10, 16], '#metal'),                             # flange
+        ]
+        elements[6]['faces']['north']['uv'] = [6, 2, 10, 12.5]
+        model('pump_distiller_on' if on else 'pump_distiller', {'parent': 'minecraft:block/block',
+              'textures': dict(tx, fire=t('distiller_firebox_on' if on else 'distiller_firebox')), 'elements': elements})
+    blockstate('pump_distiller', facing_variants(lambda lit: 'pump_distiller_on' if lit == 'true' else 'pump_distiller',
+                                                 [('lit', ['false', 'true'])]))
+    item_model('pump_distiller', f'{MOD}:block/pump_distiller')
+
+
+def gen_pump_gui():
+    """Tela da bomba 176×166: reservatório largo (26,16 80×54), entrada (134,17), saída (134,53).
+    Peças: AVGAS (0,166) 80×54, marcas (80,166), ícone bombeando (176,0)."""
+    from PIL import Image, ImageDraw
+    src = Image.open(os.path.join(ASSETS, 'textures', 'gui', 'distiller.png'))
+    img = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
+    base = src.crop((0, 0, 176, 166))
+    d = ImageDraw.Draw(base)
+    d.rectangle([3, 3, 172, 78], fill=(198, 198, 198, 255))                  # limpa a metade de cima
+    img.paste(base, (0, 0))
+    d = ImageDraw.Draw(img)
+
+    def slot(x, y):
+        d.rectangle([x - 1, y - 1, x + 16, y + 16], fill=(139, 139, 139, 255))
+        d.line([(x - 1, y - 1), (x + 15, y - 1)], fill=(55, 55, 55, 255))
+        d.line([(x - 1, y - 1), (x - 1, y + 15)], fill=(55, 55, 55, 255))
+        d.line([(x, y + 16), (x + 16, y + 16)], fill=(255, 255, 255, 255))
+        d.line([(x + 16, y), (x + 16, y + 16)], fill=(255, 255, 255, 255))
+
+    slot(134, 17)
+    slot(134, 53)
+    for y in range(37, 51):
+        for x in range(140, 144):
+            img.putpixel((x, y), (139, 139, 139, 255))
+    for i in range(5):
+        for x in range(138 + i, 146 - i):
+            img.putpixel((x, 46 + i), (139, 139, 139, 255))
+    d.rectangle([25, 15, 106, 70], fill=(55, 55, 55, 255))
+    d.line([(25, 70), (106, 70)], fill=(255, 255, 255, 255)); d.line([(106, 15), (106, 70)], fill=(255, 255, 255, 255))
+    d.rectangle([26, 16, 105, 69], fill=(30, 30, 34, 255))
+    d.line([(107, 42), (130, 42)], fill=(90, 90, 90, 255)); d.line([(107, 43), (130, 43)], fill=(60, 60, 60, 255))  # cano
+    r = random.Random(906)
+    for y in range(54):
+        for x in range(80):
+            v = r.randint(-8, 8)
+            shine = 26 if x in (3, 4, 5) else 0
+            surf = 30 if y == 0 else 0
+            img.putpixel((x, 166 + y), (clamp(50 + v + shine + surf), clamp(110 + v + shine + surf), clamp(225 + v), 255))
+    for y in range(0, 54, 6):
+        w = 8 if y % 18 == 0 else 4
+        for x in range(w):
+            img.putpixel((80 + x, 166 + y), (235, 235, 235, 210))
+            img.putpixel((80 + 79 - x, 166 + y), (235, 235, 235, 210))
+    for y in range(14):                                                          # gota azul = bombeando
+        for x in range(14):
+            cx, cy = x - 6.5, y - 8.5
+            if (cy >= 0 and cx * cx + cy * cy <= 20) or (cy < 0 and abs(cx) <= (cy + 9) * 0.5):
+                img.putpixel((176 + x, y), (90, 160, 255, 255) if x > 7 or y < 6 else (40, 100, 220, 255))
+    img.save(os.path.join(ASSETS, 'textures', 'gui', 'fuel_pump.png'))
+
+
 def gen_distiller_gui():
     """Tela 176×166 no estilo do vanilla + peças: chama (176,0), seta (176,14), AVGAS (200,0), marcas (216,0)."""
     from PIL import Image, ImageDraw
@@ -1522,7 +1597,7 @@ def all_block_names():
     names += ['approach_light', 'rotating_beacon', 'obstruction_light', 'taxiway_sign', 'windsock', 'traffic_cone']
     names += ['hangar_door', 'radar', 'fuel_pump']
     names += HANGAR_BLOCKS
-    names += ['distiller']
+    names += ['distiller', 'pump_distiller']
     return names
 
 
@@ -1530,6 +1605,9 @@ def gen_data():
     names = all_block_names()
     for n in names:
         entry = {'type': 'minecraft:item', 'name': f'{MOD}:{n}'}
+        if n == 'fuel_pump':                                   # a bomba quebrada leva o AVGAS junto
+            entry['functions'] = [{'function': 'minecraft:copy_nbt', 'source': 'block_entity',
+                                   'ops': [{'source': 'TankMl', 'target': 'BlockEntityTag.TankMl', 'op': 'replace'}]}]
         if n.endswith('_slab'):
             entry['functions'] = [{'function': 'minecraft:set_count', 'count': 2, 'add': False,
                                    'conditions': [{'condition': 'minecraft:block_state_property', 'block': f'{MOD}:{n}',
@@ -1626,6 +1704,8 @@ def gen_data():
     shaped('jerrycan', ['II ', 'IRI', 'III'], {'I': 'iron_ingot', 'R': 'red_dye'}, 'jerrycan', 2)
     shaped('distiller', ['CGC', 'CBC', 'IFI'], {'C': 'copper_ingot', 'G': 'glass', 'B': 'bucket', 'I': 'iron_ingot',
                                                 'F': 'blast_furnace'}, 'distiller')
+    shaped('pump_distiller', ['C C', 'CDC', 'IHI'], {'C': 'copper_ingot', 'D': f'{MOD}:distiller', 'I': 'iron_ingot',
+                                                     'H': 'hopper'}, 'pump_distiller')
     # Plantas: montam a construção inteira (o material já vai na receita).
     shaped('blueprint_hangar', ['IDI', 'BPB', 'ILI'], {'I': 'iron_block', 'D': m + 'hangar_door', 'B': 'blue_dye',
                                                        'P': 'paper', 'L': 'glowstone'}, 'blueprint_hangar')
@@ -1706,6 +1786,7 @@ def gen_lang():
     name('helipad_h_center', 'Centro do H de Heliponto', 'Helipad H Center')
     name('heliport_beacon', 'Farol de Heliponto', 'Heliport Beacon')
     name('distiller', 'Destilador de AVGAS', 'AVGAS Distiller')
+    name('pump_distiller', 'Destilador Acoplado', 'Pump Distiller')
     pt[f'item.{MOD}.jerrycan'], en[f'item.{MOD}.jerrycan'] = 'Galão Vazio', 'Empty Jerry Can'
     pt[f'item.{MOD}.avgas'], en[f'item.{MOD}.avgas'] = 'Galão de AVGAS', 'AVGAS Jerry Can'
     pt.update({
@@ -1829,8 +1910,12 @@ def gen_lang():
         'aeroporto.hangar_door.tip1': 'Painéis no mesmo plano formam um só portão, do tamanho que quiser.',
         'aeroporto.hangar_door.tip2': 'Clique ou redstone: enrola para cima; a fileira do topo vira o rolo.',
         'aeroporto.radar.tip': 'A antena gira acima do bloco: deixe 1 bloco livre em cima e ao redor.',
-        'aeroporto.fuel_pump.tip1': 'Guarde combustível dentro (aceita funil e tubos).',
-        'aeroporto.fuel_pump.tip2': 'Abastece aeronaves (do mod e do Immersive Aircraft) num raio de 6 blocos.',
+        'aeroporto.fuel_pump.tip1': 'Reservatório de 1000 L de AVGAS; enche com Destilador Acoplado ou galões.',
+        'aeroporto.fuel_pump.tip2': 'Abastece aeronaves num raio de 6 blocos e enche galões vazios.',
+        'aeroporto.fuel_pump.stored': 'AVGAS guardado: %s L',
+        'aeroporto.fuel_pump.liters': '%s / %s L',
+        'aeroporto.pump_distiller.tip1': 'Destilador 2x mais rápido que manda o AVGAS direto para a bomba encostada.',
+        'aeroporto.pump_distiller.tip2': 'Coloque ao lado da Bomba de Combustível e alimente com carvão, lava, blaze...',
         'container.aeroporto.fuel_pump': 'Bomba de Combustível',
     })
     en.update({
@@ -1842,8 +1927,12 @@ def gen_lang():
         'aeroporto.hangar_door.tip1': 'Panels in the same plane form one door, any size you want.',
         'aeroporto.hangar_door.tip2': 'Click or redstone: rolls up; the top row becomes the roll.',
         'aeroporto.radar.tip': 'The antenna spins above the block: keep 1 block clear above and around.',
-        'aeroporto.fuel_pump.tip1': 'Store fuel inside (accepts hoppers and pipes).',
-        'aeroporto.fuel_pump.tip2': 'Refuels aircraft (this mod and Immersive Aircraft) within 6 blocks.',
+        'aeroporto.fuel_pump.tip1': '1000 L AVGAS tank; filled by a Pump Distiller or jerry cans.',
+        'aeroporto.fuel_pump.tip2': 'Refuels aircraft within 6 blocks and fills empty jerry cans.',
+        'aeroporto.fuel_pump.stored': 'Stored AVGAS: %s L',
+        'aeroporto.fuel_pump.liters': '%s / %s L',
+        'aeroporto.pump_distiller.tip1': '2x faster distiller that sends AVGAS straight into the touching pump.',
+        'aeroporto.pump_distiller.tip2': 'Place next to a Fuel Pump and feed it coal, lava, blaze...',
         'container.aeroporto.fuel_pump': 'Fuel Pump',
     })
     sounds = {'plane_engine': ('Motor de avião', 'Plane engine'),
@@ -1882,6 +1971,8 @@ if __name__ == '__main__':
     gen_distiller_models()
     gen_jerrycan_icons()
     gen_distiller_gui()
+    gen_pump_distiller_model()
+    gen_pump_gui()
     gen_blueprint_icons()
     gen_aircraft_textures()
     gen_palette_textures()

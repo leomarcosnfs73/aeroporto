@@ -29,6 +29,8 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import com.aeroporto.block.DistillerBlock;
+import com.aeroporto.block.PumpDistillerBlock;
+import com.aeroporto.menu.FuelPumpMenu;
 import com.aeroporto.block.entity.DistillerBlockEntity;
 import com.aeroporto.fuel.AvgasItem;
 import com.aeroporto.menu.DistillerMenu;
@@ -172,6 +174,10 @@ public class Aeroporto {
             () -> new DistillerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(3.0F, 6.0F)
                     .sound(SoundType.COPPER).noOcclusion().lightLevel(s -> s.getValue(DistillerBlock.LIT) ? 9 : 0)));
 
+    public static final RegistryObject<PumpDistillerBlock> PUMP_DISTILLER = block("pump_distiller",
+            () -> new PumpDistillerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(3.0F, 6.0F)
+                    .sound(SoundType.COPPER).noOcclusion().lightLevel(s -> s.getValue(DistillerBlock.LIT) ? 9 : 0)));
+
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<RadarBlockEntity>> RADAR_BE = BLOCK_ENTITIES.register("radar",
             () -> BlockEntityType.Builder.of(RadarBlockEntity::new, RADAR.get()).build(null));
@@ -181,7 +187,9 @@ public class Aeroporto {
 
     @SuppressWarnings("DataFlowIssue")
     public static final RegistryObject<BlockEntityType<DistillerBlockEntity>> DISTILLER_BE = BLOCK_ENTITIES.register("distiller",
-            () -> BlockEntityType.Builder.of(DistillerBlockEntity::new, DISTILLER.get()).build(null));
+            () -> BlockEntityType.Builder.of(DistillerBlockEntity::new, DISTILLER.get(), PUMP_DISTILLER.get()).build(null));
+    public static final RegistryObject<MenuType<FuelPumpMenu>> FUEL_PUMP_MENU = MENUS.register("fuel_pump",
+            () -> new MenuType<>(FuelPumpMenu::new, FeatureFlags.VANILLA_SET));
     public static final RegistryObject<MenuType<DistillerMenu>> DISTILLER_MENU = MENUS.register("distiller",
             () -> new MenuType<>(DistillerMenu::new, FeatureFlags.VANILLA_SET));
 

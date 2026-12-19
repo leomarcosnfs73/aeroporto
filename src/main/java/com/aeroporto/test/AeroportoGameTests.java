@@ -95,23 +95,46 @@ public class AeroportoGameTests {
                 .thenSucceed();
     }
 
+    /** Reservatório: galão cheio despeja, galão vazio sai cheio; nível do visor acompanha o tanque. */
     @GameTest(template = "empty8")
     public static void fuelPumpStorage(GameTestHelper h) {
         BlockPos pos = new BlockPos(2, 1, 2);
         h.setBlock(pos, Aeroporto.FUEL_PUMP.get());
-        if (!(h.getBlockEntity(pos) instanceof FuelPumpBlockEntity pump)) {
-            h.fail("bomba sem block entity");
-            return;
-        }
-        if (!pump.canPlaceItem(0, new ItemStack(Items.COAL))) h.fail("carvão recusado");
-        if (pump.canPlaceItem(0, new ItemStack(Items.DIRT))) h.fail("terra aceita como combustível");
-        pump.setItem(0, new ItemStack(Items.COAL, 64));
-        int fill = h.getBlockState(pos).getValue(FuelPumpBlock.FILL);
-        if (fill != 1) h.fail("nível esperado 1, veio " + fill);
-        for (int i = 1; i < FuelPumpBlockEntity.SIZE; i++) pump.setItem(i, new ItemStack(Items.COAL, 64));
-        fill = h.getBlockState(pos).getValue(FuelPumpBlock.FILL);
-        if (fill != 4) h.fail("nível cheio esperado 4, veio " + fill);
-        h.succeed();
+        FuelPumpBlockEntity pump = (FuelPumpBlockEntity) h.getBlockEntity(pos);
+        if (pump.canPlaceItem(0, new ItemStack(Items.COAL))) h.fail("carvão aceito na bomba");
+        if (!pump.canPlaceItem(0, new ItemStack(Aeroporto.JERRYCAN.get()))) h.fail("galão vazio recusado");
+        pump.setItem(FuelPumpBlockEntity.IN, new ItemStack(Aeroporto.AVGAS.get(), 3));
+        h.startSequence()
+                .thenWaitUntil(() -> { if (pump.tankMl() < 60_000) h.fail("despejou " + pump.tankMl()); })
+                .thenExecute(() -> {
+                    if (pump.getItem(FuelPumpBlockEntity.OUT).getCount() != 3) h.fail("galões vazios: " + pump.getItem(FuelPumpBlockEntity.OUT));
+                    if (h.getBlockState(pos).getValue(FuelPumpBlock.FILL) != 1) h.fail("nível do visor");
+                    pump.setItem(FuelPumpBlockEntity.OUT, ItemStack.EMPTY);
+                    pump.setItem(FuelPumpBlockEntity.IN, new ItemStack(Aeroporto.JERRYCAN.get(), 2));
+                })
+                .thenWaitUntil(() -> { if (pump.getItem(FuelPumpBlockEntity.OUT).getCount() < 2) h.fail("enchendo"); })
+                .thenExecute(() -> {
+                    if (!pump.getItem(FuelPumpBlockEntity.OUT).is(Aeroporto.AVGAS.get())) h.fail("não saiu AVGAS");
+                    if (pump.tankMl() != 20_000) h.fail("tanque " + pump.tankMl());
+                    pump.fill(FuelPumpBlockEntity.CAPACITY_ML);
+                    if (h.getBlockState(pos).getValue(FuelPumpBlock.FILL) != 4) h.fail("cheia sem nível 4");
+                })
+                .thenSucceed();
+    }
+
+    /** Destilador Acoplado: o AVGAS vai direto para a bomba encostada. */
+    @GameTest(template = "empty8", timeoutTicks = 600)
+    public static void pumpDistillerFillsPump(GameTestHelper h) {
+        BlockPos pumpPos = new BlockPos(2, 1, 2), dPos = new BlockPos(3, 1, 2);
+        h.setBlock(pumpPos, Aeroporto.FUEL_PUMP.get());
+        h.setBlock(dPos, Aeroporto.PUMP_DISTILLER.get());
+        FuelPumpBlockEntity pump = (FuelPumpBlockEntity) h.getBlockEntity(pumpPos);
+        var d = (com.aeroporto.block.entity.DistillerBlockEntity) h.getBlockEntity(dPos);
+        d.setItem(0, new ItemStack(Items.COAL_BLOCK, 2));
+        h.succeedWhen(() -> {
+            if (pump.tankMl() != 80_000) h.fail("bomba com " + pump.tankMl());
+            if (d.tankMl() != 0) h.fail("ficou no destilador " + d.tankMl());
+        });
     }
 
     private static void floor(GameTestHelper h) {
@@ -151,28 +174,23 @@ public class AeroportoGameTests {
         fallsAndLands(h, Aeroporto.DRONE.get());
     }
 
-    /** A bomba abastece as aeronaves do mod com AVGAS e guarda os galões vazios; carvão fica (é dos aviões do IA). */
-    @GameTest(template = "empty8", timeoutTicks = 120)
+    /** A bomba abastece a aeronave do mod direto do reservatório. */
+    @GameTest(template = "empty8", timeoutTicks = 200)
     public static void pumpRefuelsPlane(GameTestHelper h) {
         floor(h);
         BlockPos pos = new BlockPos(1, 1, 1);
         h.setBlock(pos, Aeroporto.FUEL_PUMP.get());
         FuelPumpBlockEntity pump = (FuelPumpBlockEntity) h.getBlockEntity(pos);
-        pump.setItem(0, new ItemStack(Aeroporto.AVGAS.get(), 2));
-        pump.setItem(1, new ItemStack(Items.COAL, 8));
+        pump.fill(100_000);
         PlaneEntity plane = h.spawn(Aeroporto.PLANE.get(), new BlockPos(5, 1, 5));
-        int expected = 2 * com.aeroporto.fuel.Avgas.AIRCRAFT_FUEL;
+        plane.setFuel(0);
+        int max = plane.spec().maxFuel();
         h.startSequence()
-                .thenWaitUntil(() -> { if (plane.getFuel() < expected) h.fail("combustível " + plane.getFuel()); })
+                .thenWaitUntil(() -> { if (plane.getFuel() < max) h.fail("combustível " + plane.getFuel()); })
                 .thenExecute(() -> {
-                    if (plane.getFuel() != expected) h.fail("combustível esperado " + expected + ", veio " + plane.getFuel());
-                    int empties = 0;
-                    for (int i = 0; i < FuelPumpBlockEntity.SIZE; i++) {
-                        if (pump.getItem(i).is(Aeroporto.JERRYCAN.get())) empties += pump.getItem(i).getCount();
-                        if (pump.getItem(i).is(Aeroporto.AVGAS.get())) h.fail("sobrou AVGAS");
-                    }
-                    if (empties != 2) h.fail("galões vazios na bomba: " + empties);
-                    if (pump.getItem(1).getCount() != 8) h.fail("o avião do mod usou carvão");
+                    int used = 100_000 - pump.tankMl();
+                    int expected = com.aeroporto.fuel.Avgas.mlFromUnits(max);
+                    if (Math.abs(used - expected) > 10) h.fail("gastou " + used + " mL, esperado ~" + expected);
                 })
                 .thenSucceed();
     }

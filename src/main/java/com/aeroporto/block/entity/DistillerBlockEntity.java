@@ -86,14 +86,17 @@ public class DistillerBlockEntity extends BaseContainerBlockEntity implements Wo
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, DistillerBlockEntity d) {
+        boolean coupled = state.is(Aeroporto.PUMP_DISTILLER.get());
         boolean changed = d.fillGallon(level, pos);
+        if (coupled && d.tankMl > 0) changed |= d.pushToPump(level, pos);
         boolean working = false;
         ItemStack input = d.items.get(INPUT);
         int burn = Avgas.feedstock(input);
         if (burn > 0 && d.tankMl + Avgas.yieldMl(burn) <= CAPACITY_ML) {
             working = true;
             if (d.total == 0) d.total = Avgas.distillTicks(burn);
-            if (++d.progress >= d.total) {
+            d.progress += coupled ? 2 : 1;                     // o acoplado destila no dobro da velocidade
+            if (d.progress >= d.total) {
                 d.tankMl += Avgas.yieldMl(burn);
                 ItemStack remainder = input.getCraftingRemainingItem();
                 input.shrink(1);
@@ -112,6 +115,20 @@ public class DistillerBlockEntity extends BaseContainerBlockEntity implements Wo
             level.setBlock(pos, state.setValue(DistillerBlock.LIT, working), Block.UPDATE_ALL);
         }
         if (changed) d.setChanged();
+    }
+
+    /** Destilador Acoplado: despeja o tanque na bomba encostada. */
+    private boolean pushToPump(Level level, BlockPos pos) {
+        for (Direction dir : Direction.values()) {
+            if (level.getBlockEntity(pos.relative(dir)) instanceof FuelPumpBlockEntity pump) {
+                int moved = pump.fill(tankMl);
+                if (moved > 0) {
+                    tankMl -= moved;
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** Passa 20 L do tanque para um galão vazio, se houver. */
