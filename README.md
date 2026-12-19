@@ -61,6 +61,11 @@ começa ~1 s antes, com o nariz ~10° acima da trajetória ou abaixo de ~57 km/h
 sustenta uns 22° de subida. Pousando (trem baixado, até 10 blocos do chão) o aviso só soa abaixo de ~40 km/h, e a
 aproximação normal (~60–70 km/h) não estola.
 
+**Velocidade máxima (avião):** o velocímetro do painel tem faixas como num Cessna 172: branco até 150 km/h,
+**amarelo** (cautela) até 180 km/h e **vermelho** acima da VNE ("never exceed", 180 km/h). Em voo reto com potência
+máxima o avião chega a ~141 km/h; passar disso só mergulhando. Acima da VNE aparece **OVERSPEED!** piscando e toca o
+alarme de overspeed (o "clacker" do 737), só para quem está dentro; desliga abaixo de 175 km/h.
+
 **Luzes:** padrão de aviação nas três aeronaves, acesas enquanto o motor tem força. Navegação fixa (vermelha à
 esquerda, verde à direita, branca atrás), anticolisão vermelha piscando em cima e embaixo, e strobe branco com flash
 duplo nas pontas das asas do avião em voo. No drone: vermelha e verde nos motores da frente, brancas nos de trás.
