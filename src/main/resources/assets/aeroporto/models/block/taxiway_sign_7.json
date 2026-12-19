@@ -1,0 +1,6 @@
+{
+  "parent": "aeroporto:block/taxiway_sign_base",
+  "textures": {
+    "symbol": "aeroporto:block/taxiway_sign_7"
+  }
+}

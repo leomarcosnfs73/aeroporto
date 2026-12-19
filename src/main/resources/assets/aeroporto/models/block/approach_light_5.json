@@ -1,0 +1,6 @@
+{
+  "parent": "aeroporto:block/approach_light_base",
+  "textures": {
+    "lens": "aeroporto:block/approach_light_5"
+  }
+}

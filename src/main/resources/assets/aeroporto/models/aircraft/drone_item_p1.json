@@ -1,0 +1,7 @@
+{
+  "parent": "aeroporto:aircraft/drone_item",
+  "textures": {
+    "drone": "aeroporto:block/aircraft/drone_body_p1",
+    "particle": "aeroporto:block/aircraft/drone_body_p1"
+  }
+}

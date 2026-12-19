@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "aeroporto:block/asphalt_worn",
+    "top": "aeroporto:block/asphalt_worn",
+    "side": "aeroporto:block/asphalt_worn"
+  }
+}

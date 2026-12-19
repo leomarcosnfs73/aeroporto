@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "GEI",
+    "B B"
+  ],
+  "key": {
+    "P": {
+      "item": "aeroporto:propeller"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "E": {
+      "item": "aeroporto:aircraft_engine"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "B": {
+      "item": "minecraft:iron_bars"
+    }
+  },
+  "result": {
+    "item": "aeroporto:helicopter",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "item": "aeroporto:asphalt_worn"
+    }
+  },
+  "result": {
+    "item": "aeroporto:asphalt_worn_slab",
+    "count": 6
+  }
+}

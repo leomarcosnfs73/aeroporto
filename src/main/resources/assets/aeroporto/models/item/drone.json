@@ -1,0 +1,35 @@
+{
+  "parent": "aeroporto:aircraft/drone_item",
+  "overrides": [
+    {
+      "predicate": {
+        "aeroporto:palette": 1
+      },
+      "model": "aeroporto:aircraft/drone_item_p1"
+    },
+    {
+      "predicate": {
+        "aeroporto:palette": 2
+      },
+      "model": "aeroporto:aircraft/drone_item_p2"
+    },
+    {
+      "predicate": {
+        "aeroporto:palette": 3
+      },
+      "model": "aeroporto:aircraft/drone_item_p3"
+    },
+    {
+      "predicate": {
+        "aeroporto:palette": 4
+      },
+      "model": "aeroporto:aircraft/drone_item_p4"
+    },
+    {
+      "predicate": {
+        "aeroporto:palette": 5
+      },
+      "model": "aeroporto:aircraft/drone_item_p5"
+    }
+  ]
+}

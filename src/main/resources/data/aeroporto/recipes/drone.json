@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "P P",
+    "IEI",
+    "P P"
+  ],
+  "key": {
+    "P": {
+      "item": "aeroporto:propeller"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "E": {
+      "item": "aeroporto:aircraft_engine"
+    }
+  },
+  "result": {
+    "item": "aeroporto:drone",
+    "count": 1
+  }
+}

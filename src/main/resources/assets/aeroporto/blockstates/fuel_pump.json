@@ -1,0 +1,154 @@
+{
+  "variants": {
+    "facing=north,active=false,fill=0": {
+      "model": "aeroporto:block/fuel_pump_0_0"
+    },
+    "facing=north,active=false,fill=1": {
+      "model": "aeroporto:block/fuel_pump_0_1"
+    },
+    "facing=north,active=false,fill=2": {
+      "model": "aeroporto:block/fuel_pump_0_2"
+    },
+    "facing=north,active=false,fill=3": {
+      "model": "aeroporto:block/fuel_pump_0_3"
+    },
+    "facing=north,active=false,fill=4": {
+      "model": "aeroporto:block/fuel_pump_0_4"
+    },
+    "facing=north,active=true,fill=0": {
+      "model": "aeroporto:block/fuel_pump_1_0"
+    },
+    "facing=north,active=true,fill=1": {
+      "model": "aeroporto:block/fuel_pump_1_1"
+    },
+    "facing=north,active=true,fill=2": {
+      "model": "aeroporto:block/fuel_pump_1_2"
+    },
+    "facing=north,active=true,fill=3": {
+      "model": "aeroporto:block/fuel_pump_1_3"
+    },
+    "facing=north,active=true,fill=4": {
+      "model": "aeroporto:block/fuel_pump_1_4"
+    },
+    "facing=east,active=false,fill=0": {
+      "model": "aeroporto:block/fuel_pump_0_0",
+      "y": 90
+    },
+    "facing=east,active=false,fill=1": {
+      "model": "aeroporto:block/fuel_pump_0_1",
+      "y": 90
+    },
+    "facing=east,active=false,fill=2": {
+      "model": "aeroporto:block/fuel_pump_0_2",
+      "y": 90
+    },
+    "facing=east,active=false,fill=3": {
+      "model": "aeroporto:block/fuel_pump_0_3",
+      "y": 90
+    },
+    "facing=east,active=false,fill=4": {
+      "model": "aeroporto:block/fuel_pump_0_4",
+      "y": 90
+    },
+    "facing=east,active=true,fill=0": {
+      "model": "aeroporto:block/fuel_pump_1_0",
+      "y": 90
+    },
+    "facing=east,active=true,fill=1": {
+      "model": "aeroporto:block/fuel_pump_1_1",
+      "y": 90
+    },
+    "facing=east,active=true,fill=2": {
+      "model": "aeroporto:block/fuel_pump_1_2",
+      "y": 90
+    },
+    "facing=east,active=true,fill=3": {
+      "model": "aeroporto:block/fuel_pump_1_3",
+      "y": 90
+    },
+    "facing=east,active=true,fill=4": {
+      "model": "aeroporto:block/fuel_pump_1_4",
+      "y": 90
+    },
+    "facing=south,active=false,fill=0": {
+      "model": "aeroporto:block/fuel_pump_0_0",
+      "y": 180
+    },
+    "facing=south,active=false,fill=1": {
+      "model": "aeroporto:block/fuel_pump_0_1",
+      "y": 180
+    },
+    "facing=south,active=false,fill=2": {
+      "model": "aeroporto:block/fuel_pump_0_2",
+      "y": 180
+    },
+    "facing=south,active=false,fill=3": {
+      "model": "aeroporto:block/fuel_pump_0_3",
+      "y": 180
+    },
+    "facing=south,active=false,fill=4": {
+      "model": "aeroporto:block/fuel_pump_0_4",
+      "y": 180
+    },
+    "facing=south,active=true,fill=0": {
+      "model": "aeroporto:block/fuel_pump_1_0",
+      "y": 180
+    },
+    "facing=south,active=true,fill=1": {
+      "model": "aeroporto:block/fuel_pump_1_1",
+      "y": 180
+    },
+    "facing=south,active=true,fill=2": {
+      "model": "aeroporto:block/fuel_pump_1_2",
+      "y": 180
+    },
+    "facing=south,active=true,fill=3": {
+      "model": "aeroporto:block/fuel_pump_1_3",
+      "y": 180
+    },
+    "facing=south,active=true,fill=4": {
+      "model": "aeroporto:block/fuel_pump_1_4",
+      "y": 180
+    },
+    "facing=west,active=false,fill=0": {
+      "model": "aeroporto:block/fuel_pump_0_0",
+      "y": 270
+    },
+    "facing=west,active=false,fill=1": {
+      "model": "aeroporto:block/fuel_pump_0_1",
+      "y": 270
+    },
+    "facing=west,active=false,fill=2": {
+      "model": "aeroporto:block/fuel_pump_0_2",
+      "y": 270
+    },
+    "facing=west,active=false,fill=3": {
+      "model": "aeroporto:block/fuel_pump_0_3",
+      "y": 270
+    },
+    "facing=west,active=false,fill=4": {
+      "model": "aeroporto:block/fuel_pump_0_4",
+      "y": 270
+    },
+    "facing=west,active=true,fill=0": {
+      "model": "aeroporto:block/fuel_pump_1_0",
+      "y": 270
+    },
+    "facing=west,active=true,fill=1": {
+      "model": "aeroporto:block/fuel_pump_1_1",
+      "y": 270
+    },
+    "facing=west,active=true,fill=2": {
+      "model": "aeroporto:block/fuel_pump_1_2",
+      "y": 270
+    },
+    "facing=west,active=true,fill=3": {
+      "model": "aeroporto:block/fuel_pump_1_3",
+      "y": 270
+    },
+    "facing=west,active=true,fill=4": {
+      "model": "aeroporto:block/fuel_pump_1_4",
+      "y": 270
+    }
+  }
+}

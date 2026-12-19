@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aeroporto:block/marking_threshold"
+    },
+    "facing=east": {
+      "model": "aeroporto:block/marking_threshold",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "aeroporto:block/marking_threshold",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "aeroporto:block/marking_threshold",
+      "y": 270
+    }
+  }
+}

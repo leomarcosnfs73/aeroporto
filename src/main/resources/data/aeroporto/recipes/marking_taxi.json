@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "aeroporto:marking_full_yellow"
+  },
+  "result": "aeroporto:marking_taxi",
+  "count": 1
+}

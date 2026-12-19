@@ -1,0 +1,214 @@
+{
+  "variants": {
+    "facing=north,symbol=0": {
+      "model": "aeroporto:block/taxiway_sign_0"
+    },
+    "facing=north,symbol=1": {
+      "model": "aeroporto:block/taxiway_sign_1"
+    },
+    "facing=north,symbol=2": {
+      "model": "aeroporto:block/taxiway_sign_2"
+    },
+    "facing=north,symbol=3": {
+      "model": "aeroporto:block/taxiway_sign_3"
+    },
+    "facing=north,symbol=4": {
+      "model": "aeroporto:block/taxiway_sign_4"
+    },
+    "facing=north,symbol=5": {
+      "model": "aeroporto:block/taxiway_sign_5"
+    },
+    "facing=north,symbol=6": {
+      "model": "aeroporto:block/taxiway_sign_6"
+    },
+    "facing=north,symbol=7": {
+      "model": "aeroporto:block/taxiway_sign_7"
+    },
+    "facing=north,symbol=8": {
+      "model": "aeroporto:block/taxiway_sign_8"
+    },
+    "facing=north,symbol=9": {
+      "model": "aeroporto:block/taxiway_sign_9"
+    },
+    "facing=north,symbol=10": {
+      "model": "aeroporto:block/taxiway_sign_10"
+    },
+    "facing=north,symbol=11": {
+      "model": "aeroporto:block/taxiway_sign_11"
+    },
+    "facing=north,symbol=12": {
+      "model": "aeroporto:block/taxiway_sign_12"
+    },
+    "facing=north,symbol=13": {
+      "model": "aeroporto:block/taxiway_sign_13"
+    },
+    "facing=east,symbol=0": {
+      "model": "aeroporto:block/taxiway_sign_0",
+      "y": 90
+    },
+    "facing=east,symbol=1": {
+      "model": "aeroporto:block/taxiway_sign_1",
+      "y": 90
+    },
+    "facing=east,symbol=2": {
+      "model": "aeroporto:block/taxiway_sign_2",
+      "y": 90
+    },
+    "facing=east,symbol=3": {
+      "model": "aeroporto:block/taxiway_sign_3",
+      "y": 90
+    },
+    "facing=east,symbol=4": {
+      "model": "aeroporto:block/taxiway_sign_4",
+      "y": 90
+    },
+    "facing=east,symbol=5": {
+      "model": "aeroporto:block/taxiway_sign_5",
+      "y": 90
+    },
+    "facing=east,symbol=6": {
+      "model": "aeroporto:block/taxiway_sign_6",
+      "y": 90
+    },
+    "facing=east,symbol=7": {
+      "model": "aeroporto:block/taxiway_sign_7",
+      "y": 90
+    },
+    "facing=east,symbol=8": {
+      "model": "aeroporto:block/taxiway_sign_8",
+      "y": 90
+    },
+    "facing=east,symbol=9": {
+      "model": "aeroporto:block/taxiway_sign_9",
+      "y": 90
+    },
+    "facing=east,symbol=10": {
+      "model": "aeroporto:block/taxiway_sign_10",
+      "y": 90
+    },
+    "facing=east,symbol=11": {
+      "model": "aeroporto:block/taxiway_sign_11",
+      "y": 90
+    },
+    "facing=east,symbol=12": {
+      "model": "aeroporto:block/taxiway_sign_12",
+      "y": 90
+    },
+    "facing=east,symbol=13": {
+      "model": "aeroporto:block/taxiway_sign_13",
+      "y": 90
+    },
+    "facing=south,symbol=0": {
+      "model": "aeroporto:block/taxiway_sign_0",
+      "y": 180
+    },
+    "facing=south,symbol=1": {
+      "model": "aeroporto:block/taxiway_sign_1",
+      "y": 180
+    },
+    "facing=south,symbol=2": {
+      "model": "aeroporto:block/taxiway_sign_2",
+      "y": 180
+    },
+    "facing=south,symbol=3": {
+      "model": "aeroporto:block/taxiway_sign_3",
+      "y": 180
+    },
+    "facing=south,symbol=4": {
+      "model": "aeroporto:block/taxiway_sign_4",
+      "y": 180
+    },
+    "facing=south,symbol=5": {
+      "model": "aeroporto:block/taxiway_sign_5",
+      "y": 180
+    },
+    "facing=south,symbol=6": {
+      "model": "aeroporto:block/taxiway_sign_6",
+      "y": 180
+    },
+    "facing=south,symbol=7": {
+      "model": "aeroporto:block/taxiway_sign_7",
+      "y": 180
+    },
+    "facing=south,symbol=8": {
+      "model": "aeroporto:block/taxiway_sign_8",
+      "y": 180
+    },
+    "facing=south,symbol=9": {
+      "model": "aeroporto:block/taxiway_sign_9",
+      "y": 180
+    },
+    "facing=south,symbol=10": {
+      "model": "aeroporto:block/taxiway_sign_10",
+      "y": 180
+    },
+    "facing=south,symbol=11": {
+      "model": "aeroporto:block/taxiway_sign_11",
+      "y": 180
+    },
+    "facing=south,symbol=12": {
+      "model": "aeroporto:block/taxiway_sign_12",
+      "y": 180
+    },
+    "facing=south,symbol=13": {
+      "model": "aeroporto:block/taxiway_sign_13",
+      "y": 180
+    },
+    "facing=west,symbol=0": {
+      "model": "aeroporto:block/taxiway_sign_0",
+      "y": 270
+    },
+    "facing=west,symbol=1": {
+      "model": "aeroporto:block/taxiway_sign_1",
+      "y": 270
+    },
+    "facing=west,symbol=2": {
+      "model": "aeroporto:block/taxiway_sign_2",
+      "y": 270
+    },
+    "facing=west,symbol=3": {
+      "model": "aeroporto:block/taxiway_sign_3",
+      "y": 270
+    },
+    "facing=west,symbol=4": {
+      "model": "aeroporto:block/taxiway_sign_4",
+      "y": 270
+    },
+    "facing=west,symbol=5": {
+      "model": "aeroporto:block/taxiway_sign_5",
+      "y": 270
+    },
+    "facing=west,symbol=6": {
+      "model": "aeroporto:block/taxiway_sign_6",
+      "y": 270
+    },
+    "facing=west,symbol=7": {
+      "model": "aeroporto:block/taxiway_sign_7",
+      "y": 270
+    },
+    "facing=west,symbol=8": {
+      "model": "aeroporto:block/taxiway_sign_8",
+      "y": 270
+    },
+    "facing=west,symbol=9": {
+      "model": "aeroporto:block/taxiway_sign_9",
+      "y": 270
+    },
+    "facing=west,symbol=10": {
+      "model": "aeroporto:block/taxiway_sign_10",
+      "y": 270
+    },
+    "facing=west,symbol=11": {
+      "model": "aeroporto:block/taxiway_sign_11",
+      "y": 270
+    },
+    "facing=west,symbol=12": {
+      "model": "aeroporto:block/taxiway_sign_12",
+      "y": 270
+    },
+    "facing=west,symbol=13": {
+      "model": "aeroporto:block/taxiway_sign_13",
+      "y": 270
+    }
+  }
+}

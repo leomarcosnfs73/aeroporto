@@ -1,0 +1,8 @@
+{
+  "parent": "aeroporto:aircraft/helicopter_body",
+  "textures": {
+    "heli": "aeroporto:block/aircraft/heli_body_p1",
+    "white": "aeroporto:block/aircraft/heli_stripe_p1",
+    "particle": "aeroporto:block/aircraft/heli_body_p1"
+  }
+}

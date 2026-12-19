@@ -1,0 +1,234 @@
+package com.aeroporto.test;
+
+import com.aeroporto.Aeroporto;
+import com.aeroporto.aircraft.AircraftEntity;
+import com.aeroporto.aircraft.PlaneEntity;
+import com.aeroporto.block.FuelPumpBlock;
+import com.aeroporto.block.HangarDoorBlock;
+import com.aeroporto.block.entity.FuelPumpBlockEntity;
+import com.aeroporto.door.HangarDoorScheduler;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Testes automáticos (rodam só com {@code gradlew runGameTestServer}; no jogo normal ficam desligados).
+ */
+@GameTestHolder(Aeroporto.MODID)
+@PrefixGameTestTemplate(false)
+public class AeroportoGameTests {
+    private static final int W = 3, H = 3, Z = 3;
+
+    private static void buildDoor(GameTestHelper h) {
+        BlockState base = Aeroporto.HANGAR_DOOR.get().defaultBlockState().setValue(HangarDoorBlock.AXIS, Direction.Axis.X);
+        for (int x = 1; x <= W; x++) for (int y = 1; y <= H; y++) h.setBlock(new BlockPos(x, y, Z), base);
+        for (int x = 1; x <= W; x++)
+            for (int y = 1; y <= H; y++) {
+                BlockPos abs = h.absolutePos(new BlockPos(x, y, Z));
+                h.getLevel().setBlock(abs, Block.updateFromNeighbourShapes(h.getLevel().getBlockState(abs), h.getLevel(), abs), 2);
+            }
+    }
+
+    private static boolean doorIs(GameTestHelper h, boolean open) {
+        for (int x = 1; x <= W; x++)
+            for (int y = 1; y <= H; y++) {
+                BlockState s = h.getBlockState(new BlockPos(x, y, Z));
+                if (!(s.getBlock() instanceof HangarDoorBlock) || s.getValue(HangarDoorBlock.OPEN) != open) return false;
+            }
+        return true;
+    }
+
+    private static void checkFlags(GameTestHelper h) {
+        BlockState top = h.getBlockState(new BlockPos(2, H, Z));
+        BlockState bottom = h.getBlockState(new BlockPos(2, 1, Z));
+        BlockState middle = h.getBlockState(new BlockPos(2, 2, Z));
+        if (!top.getValue(HangarDoorBlock.TOP) || top.getValue(HangarDoorBlock.BOTTOM)) h.fail("topo com TOP/BOTTOM errados");
+        if (!bottom.getValue(HangarDoorBlock.BOTTOM) || bottom.getValue(HangarDoorBlock.TOP)) h.fail("base com TOP/BOTTOM errados");
+        if (middle.getValue(HangarDoorBlock.TOP) || middle.getValue(HangarDoorBlock.BOTTOM)) h.fail("meio com TOP/BOTTOM errados");
+    }
+
+    @GameTest(template = "empty8", timeoutTicks = 200)
+    public static void hangarDoorClick(GameTestHelper h) {
+        buildDoor(h);
+        checkFlags(h);
+        BlockPos clicked = h.absolutePos(new BlockPos(2, 2, Z));
+        h.startSequence()
+                .thenExecute(() -> HangarDoorScheduler.start(h.getLevel(), clicked, true))
+                .thenWaitUntil(() -> { if (!doorIs(h, true)) h.fail("portão não abriu"); })
+                .thenExecute(() -> {
+                    BlockPos mid = new BlockPos(2, 2, Z);
+                    if (!h.getBlockState(mid).getCollisionShape(h.getLevel(), h.absolutePos(mid), CollisionContext.empty()).isEmpty())
+                        h.fail("painel aberto ainda tem colisão");
+                    BlockPos top = new BlockPos(2, H, Z);
+                    if (h.getBlockState(top).getCollisionShape(h.getLevel(), h.absolutePos(top), CollisionContext.empty()).isEmpty())
+                        h.fail("rolo do topo sem colisão");
+                    HangarDoorScheduler.start(h.getLevel(), clicked, false);
+                })
+                .thenWaitUntil(() -> { if (!doorIs(h, false)) h.fail("portão não fechou"); })
+                .thenSucceed();
+    }
+
+    @GameTest(template = "empty8", timeoutTicks = 200)
+    public static void hangarDoorRedstone(GameTestHelper h) {
+        buildDoor(h);
+        BlockPos lever = new BlockPos(W + 1, 1, Z);
+        h.startSequence()
+                .thenExecute(() -> h.setBlock(lever, Blocks.REDSTONE_BLOCK))
+                .thenWaitUntil(() -> { if (!doorIs(h, true)) h.fail("redstone não abriu"); })
+                .thenExecute(() -> h.setBlock(lever, Blocks.AIR))
+                .thenWaitUntil(() -> { if (!doorIs(h, false)) h.fail("tirar redstone não fechou"); })
+                .thenSucceed();
+    }
+
+    @GameTest(template = "empty8")
+    public static void fuelPumpStorage(GameTestHelper h) {
+        BlockPos pos = new BlockPos(2, 1, 2);
+        h.setBlock(pos, Aeroporto.FUEL_PUMP.get());
+        if (!(h.getBlockEntity(pos) instanceof FuelPumpBlockEntity pump)) {
+            h.fail("bomba sem block entity");
+            return;
+        }
+        if (!pump.canPlaceItem(0, new ItemStack(Items.COAL))) h.fail("carvão recusado");
+        if (pump.canPlaceItem(0, new ItemStack(Items.DIRT))) h.fail("terra aceita como combustível");
+        pump.setItem(0, new ItemStack(Items.COAL, 64));
+        int fill = h.getBlockState(pos).getValue(FuelPumpBlock.FILL);
+        if (fill != 1) h.fail("nível esperado 1, veio " + fill);
+        for (int i = 1; i < FuelPumpBlockEntity.SIZE; i++) pump.setItem(i, new ItemStack(Items.COAL, 64));
+        fill = h.getBlockState(pos).getValue(FuelPumpBlock.FILL);
+        if (fill != 4) h.fail("nível cheio esperado 4, veio " + fill);
+        h.succeed();
+    }
+
+    private static void floor(GameTestHelper h) {
+        for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+    }
+
+    /** Sem piloto, cada aeronave cai e pousa no chão inteira (queda curta não é batida). */
+    private static void fallsAndLands(GameTestHelper h, EntityType<? extends AircraftEntity> type) {
+        floor(h);
+        AircraftEntity aircraft = h.spawn(type, new BlockPos(4, 4, 4));
+        float full = aircraft.spec().maxHealth();
+        h.startSequence()
+                .thenWaitUntil(() -> { if (!aircraft.onGround()) h.fail("ainda não pousou"); })
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    if (!aircraft.isAlive()) h.fail("aeronave sumiu");
+                    if (aircraft.getHealth() < full) h.fail("tomou dano no pouso: " + aircraft.getHealth());
+                    double y = aircraft.getY() - h.absolutePos(BlockPos.ZERO).getY();
+                    if (Math.abs(y - 1) > 0.05) h.fail("parou na altura errada: " + y);
+                    if (aircraft.getDeltaMovement().horizontalDistance() > 0.01) h.fail("deslizando sozinha");
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = "empty8", timeoutTicks = 120)
+    public static void planeFallsAndLands(GameTestHelper h) {
+        fallsAndLands(h, Aeroporto.PLANE.get());
+    }
+
+    @GameTest(template = "empty8", timeoutTicks = 120)
+    public static void helicopterFallsAndLands(GameTestHelper h) {
+        fallsAndLands(h, Aeroporto.HELICOPTER.get());
+    }
+
+    @GameTest(template = "empty8", timeoutTicks = 120)
+    public static void droneFallsAndLands(GameTestHelper h) {
+        fallsAndLands(h, Aeroporto.DRONE.get());
+    }
+
+    /** A bomba abastece as aeronaves do mod; balde de lava devolve o balde vazio. */
+    @GameTest(template = "empty8", timeoutTicks = 120)
+    public static void pumpRefuelsPlane(GameTestHelper h) {
+        floor(h);
+        BlockPos pos = new BlockPos(1, 1, 1);
+        h.setBlock(pos, Aeroporto.FUEL_PUMP.get());
+        FuelPumpBlockEntity pump = (FuelPumpBlockEntity) h.getBlockEntity(pos);
+        pump.setItem(0, new ItemStack(Items.LAVA_BUCKET));
+        pump.setItem(1, new ItemStack(Items.COAL, 8));
+        PlaneEntity plane = h.spawn(Aeroporto.PLANE.get(), new BlockPos(5, 1, 5));
+        int expected = 20000 + 8 * 1600;
+        h.startSequence()
+                .thenWaitUntil(() -> { if (plane.getFuel() < expected) h.fail("combustível " + plane.getFuel()); })
+                .thenExecute(() -> {
+                    if (plane.getFuel() != expected) h.fail("combustível esperado " + expected + ", veio " + plane.getFuel());
+                    if (!pump.getItem(0).is(Items.BUCKET)) h.fail("balde não voltou: " + pump.getItem(0));
+                    if (!pump.getItem(1).isEmpty()) h.fail("sobrou carvão: " + pump.getItem(1));
+                })
+                .thenSucceed();
+    }
+
+    /** Jogador desmonta a aeronave em poucos golpes e recebe o item de volta. */
+    @GameTest(template = "empty8")
+    public static void playerBreaksPlane(GameTestHelper h) {
+        floor(h);
+        PlaneEntity plane = h.spawn(Aeroporto.PLANE.get(), new BlockPos(4, 1, 4));
+        Player player = h.makeMockPlayer();
+        player.getAbilities().instabuild = false;
+        int hits = 0;
+        while (plane.isAlive() && hits < 20) {
+            plane.hurt(h.getLevel().damageSources().playerAttack(player), 1F);
+            hits++;
+        }
+        if (plane.isAlive()) h.fail("não quebrou em 20 golpes");
+        if (hits > 8) h.fail("golpes demais: " + hits);
+        boolean dropped = !h.getLevel().getEntitiesOfClass(ItemEntity.class, plane.getBoundingBox().inflate(3),
+                e -> e.getItem().is(Aeroporto.PLANE_ITEM.get())).isEmpty();
+        if (!dropped) h.fail("item do avião não caiu");
+        boolean samePaint = !h.getLevel().getEntitiesOfClass(ItemEntity.class, plane.getBoundingBox().inflate(3),
+                e -> e.getItem().getTag() != null && e.getItem().getTag().getInt("Palette") == plane.getPalette()).isEmpty();
+        if (!samePaint) h.fail("o item não guardou a pintura " + plane.getPalette());
+        h.succeed();
+    }
+
+    /** Toda aeronave nova sai com uma pintura válida. */
+    @GameTest(template = "empty8")
+    public static void aircraftGetsPalette(GameTestHelper h) {
+        floor(h);
+        AircraftEntity heli = h.spawn(Aeroporto.HELICOPTER.get(), new BlockPos(4, 1, 4));
+        h.runAfterDelay(2, () -> {
+            int p = heli.getPalette();
+            if (p < 0 || p >= heli.paletteCount()) h.fail("pintura fora da faixa: " + p);
+            h.succeed();
+        });
+    }
+
+    /** Piloto desce com o rotor a toda: as pás continuam girando e param devagar (não de uma vez). */
+    @GameTest(template = "empty8", timeoutTicks = 700)
+    public static void helicopterRotorWindsDown(GameTestHelper h) {
+        floor(h);
+        AircraftEntity heli = h.spawn(Aeroporto.HELICOPTER.get(), new BlockPos(4, 1, 4));
+        // O makeMockPlayer do vanilla finge ser o jogador local (o servidor simularia o voo); aqui o piloto é
+        // "remoto", como um jogador de verdade, cujo jogo é quem simula e manda o estado.
+        Player pilot = new Player(h.getLevel(), h.absolutePos(new BlockPos(4, 1, 4)), 0F,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "piloto-teste")) {
+            @Override public boolean isSpectator() { return false; }
+            @Override public boolean isCreative() { return false; }
+        };
+        h.startSequence()
+                .thenExecute(() -> {
+                    if (!pilot.startRiding(heli, true)) h.fail("piloto não embarcou");
+                    heli.applyControl(0F, 1F, true);            // como se o jogo do piloto mandasse rotor a 100%
+                })
+                .thenIdle(3)
+                .thenExecute(pilot::stopRiding)
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    float rpm = heli.getThrottle();
+                    if (rpm < 0.6F) h.fail("rotor parou rápido demais: " + rpm + " depois de 2 s");
+                })
+                .thenWaitUntil(() -> { if (heli.getThrottle() > 0.02F) h.fail("rotor ainda girando: " + heli.getThrottle()); })
+                .thenSucceed();
+    }
+}

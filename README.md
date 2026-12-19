@@ -1,0 +1,208 @@
+# Aeroporto
+
+Mod para **Minecraft 1.20.1 / Forge 47.x** com blocos para montar aeroportos (feito para usar junto do
+Immersive Aircraft) e com **aeronaves próprias**: avião, helicóptero e drone de carga, com controles no estilo
+do GTA V para PC. Tudo fica na aba **Aeroporto** do menu criativo.
+
+## Blocos
+
+| Grupo | Blocos |
+|---|---|
+| Pista | Asfalto de Pista e Asfalto Desgastado (+ lajes) |
+| Marcações brancas | Faixa Central, Faixa Lateral, Faixas de Cabeceira, Seta, Asfalto Pintado de Branco, Números 0–9, Letras L/R/C |
+| Marcações amarelas | Linha de Taxiamento, Curva de Taxiamento, Linha de Espera, Asfalto Pintado de Amarelo |
+| Desgastadas | Versão "Desgastada" de todas as faixas (tinta falhando, asfalto rachado) |
+| Iluminação | Luzes de Borda (branca, azul, vermelha, verde, amarela), Luz de Aproximação Sequencial, Farol Rotativo, Luz de Obstáculo |
+| Sinalização | Placa de Taxiway (A–H, setas, PARE), Biruta, Cone |
+| Estruturas | Portão de Hangar, Radar de Aeródromo, Bomba de Combustível |
+
+## Aeronaves
+
+| Aeronave | Lugares | Velocidade máx. | Tanque | Observação |
+|---|---|---|---|---|
+| Avião Monomotor | 2 (sentados) | ~120 km/h (~140 com o trem recolhido, mais em mergulho) | 36 000 | Precisa de pista: decola em ~25 blocos |
+| Helicóptero | 2 (sentados) | ~75 km/h | 30 000 | Rotor leva ~8 s para pegar rotação e ~20 s para parar |
+| Drone de Carga | 1 (em pé no deck) | ~40 km/h | 20 000 | Mais estável e econômico |
+
+**Uso:** clique no chão com o item para colocar a aeronave virada para onde você olha. Clique nela para embarcar
+(o primeiro a entrar é o piloto). A tecla de **agachar** desembarca (Shift por padrão), como em barcos e carrinhos. Ao embarcar a câmera vai para
+a terceira pessoa, mais afastada que o normal para a cauda não tapar a visão (avião 9 blocos, helicóptero 8,
+drone 5,5; F5 troca; em primeira pessoa a câmera inclina com a aeronave). Se você girar a câmera para olhar em volta e
+soltar o mouse, depois de 2,5 s ela volta sozinha, suavemente, para trás da aeronave (mexer o mouse cancela).
+O boneco fica parado no assento ou no deck: o corpo acompanha a aeronave, sem balançar as pernas nem a capa. O painel no canto mostra
+velocidade, altitude, potência/rotor, combustível, estrutura, trem de pouso e aviso de **ESTOL**.
+
+**Controles padrão (inspirados no GTA V para PC; mudam em Opções → Controles → "Aeroporto: aeronaves"):**
+
+| Tecla | Avião | Helicóptero / Drone |
+|---|---|---|
+| W / S | acelera / desacelera (S parado no chão = freio) | sobe / desce (soltando, fica pairando) |
+| A / D | leme (no chão, vira a roda do nariz) | gira no próprio eixo |
+| Numpad 5 / Numpad 8 | nariz para cima / para baixo | inclina para trás (freia) / para frente (anda) |
+| Numpad 4 / Numpad 6 | rola para a esquerda / direita (a inclinação faz a curva) | inclina para os lados |
+| G | recolhe / baixa o trem de pouso | — |
+
+W/S/A/D são as próprias teclas de andar do Minecraft. Dicas do GTA que valem aqui: no helicóptero, W + Numpad 8
+anda para frente sem perder altura; no avião, solte os Numpads 4/6 e as asas voltam a nivelar sozinhas.
+
+**Sons:** cada aeronave tem seu som gravado (arquivos enviados pelo dono do modpack): motor de Cessna 172 no avião
+(com marcha lenta, mais alto e mais agudo com a potência), partida + rotor + desligamento no helicóptero (a partida toca quando
+ele liga parado e passa para o rotor quando ele pega rotação, ~8 s; quando o piloto desce ou o combustível acaba,
+o motor desliga e as pás perdem giro devagar, ~20 s, com o som do rotor parando) e hélices no drone. No avião, abaixo de ~60 km/h no ar soa o **alarme de estol** de Airbus junto com o aviso
+ESTOL do painel (só quem está dentro ouve; também apita logo depois de decolar e na hora de pousar, como num avião
+de verdade). Ouve-se de longe: avião até
+72 blocos, helicóptero 80, drone 36. Os loops saem de `tools/make_sound_loops.py` e ficam em
+`assets/aeroporto/sounds/` (mono, para o som vir da direção certa).
+
+**Pinturas (como no GTA):** cada aeronave nova sai com uma pintura sorteada (avião 8, helicóptero 8, drone 6), seja
+colocada pelo item, pelo criativo ou por `/summon`. Ao colocar, a barra de ação mostra qual saiu. Desmontada, ela vira
+um item que guarda a pintura (aparece no ícone e na dica do item) e volta igual ao ser colocada de novo.
+
+| Aeronave | Pinturas |
+|---|---|
+| Avião | Clássico, Corrida, Esportivo, Militar, Noturno, Céu, Pôr do sol, Prata |
+| Helicóptero | Resgate, Polícia, Imprensa, Executivo, Militar, Aeromédico, Guarda costeira, Prata |
+| Drone | Grafite, Branco, Furtivo, Obra, Azul, Camuflado |
+
+**Combustível:** clique na aeronave com combustível na mão (Shift: coloca o monte inteiro) ou estacione a até
+6 blocos da Bomba de Combustível. Vale a mesma regra de combustível da bomba (carvão = 1600, balde de lava = 20 000
+e devolve o balde, pó de blaze conforme o `fuelList` do Immersive Aircraft). Sem combustível o motor apaga: o
+avião plana e perde velocidade, o helicóptero desce. No criativo não gasta combustível.
+
+**Dano:** batidas fortes em paredes, quedas e pouso de barriga (trem recolhido) danificam a estrutura. Lingote de
+ferro na mão conserta 25%. Golpes de jogador desmontam a aeronave e devolvem o item (no criativo, um golpe some com
+ela). Destruída numa batida, ela explode em sucata (alguns lingotes de ferro).
+
+## Como usar
+
+- **Marcações** apontam para onde você está olhando ao colocar: setas, números e curvas ficam de pé para quem vem de trás.
+- **Luz de Aproximação Sequencial:** coloque em fila andando na direção da pista. Cada luz continua a fase da
+  anterior (até 6 blocos atrás), e o flash "corre" pela fila. Mão vazia ajusta a fase (Shift volta).
+- **Placa de Taxiway:** a frente vira para quem colocou. Mão vazia troca o símbolo (Shift volta).
+- **Biruta:** aponta para onde o vento sopra. O vento é igual para todas as birutas do mundo, muda a cada
+  5 minutos de jogo e fica mais forte com chuva (moderado) e tempestade (forte).
+
+- **Portão de Hangar:** monte uma parede de painéis (todos no mesmo plano formam um só portão, até 2048
+  painéis). Clique num painel (sem estar segurando painéis) ou dê sinal de redstone em qualquer um: as fileiras
+  recolhem de baixo para cima, uma a cada 4 ticks, e a fileira do topo vira o rolo (continua sólida, dá para
+  clicar nela para fechar). Sem redstone, o portão fecha descendo de cima para baixo. A faixa amarela e preta aparece sozinha na
+  fileira de baixo.
+- **Radar:** a antena gira acima do bloco (uma volta a cada 4 s). Deixe 1 bloco livre em cima e 1,5 para os lados.
+  Só visual, sem custo no servidor.
+- **Bomba de Combustível:** clique para abrir os 9 slots e guardar combustível (funis e tubos também colocam,
+  só aceitam combustível). A cada meio segundo ela abastece as aeronaves do Immersive Aircraft num raio de 6 blocos,
+  até 4 itens por vez em cada uma, direto nos slots de combustível. As aeronaves do próprio mod também são
+abastecidas. Uma "mangueira" de partículas laranja aparece
+  ligando a bomba à aeronave. O visor acende enquanto bombeia, e a barra laranja mostra quanto combustível ainda
+  tem. O comparador lê o nível. O que conta como combustível é a regra do próprio Immersive Aircraft (`fuelList` e
+  `acceptVanillaFuel` em `config/immersive_aircraft.json`).
+
+As animações (sequência, farol, luz de obstáculo) são texturas animadas: não usam ticks nem recalculam a luz do mundo.
+
+## Compatibilidade
+
+### Shaders (Oculus + Complementary / Euphoria Patches)
+Ao abrir o jogo, o mod coloca seus blocos nas listas de "luz de mod" do `shaders/block.properties` de todo
+shaderpack **extraído em pasta** no padrão Euphoria Patches (ex.: `ComplementaryUnbound_... + EuphoriaPatches_...`):
+
+| ID do shader | Blocos |
+|---|---|
+| `21000` branca | Luz de Borda Branca, Luz de Aproximação, Farol Rotativo |
+| `21004` vermelha | Luz de Borda Vermelha, Luz de Obstáculo, Placa PARE |
+| `21008` amarela | Luz de Borda Amarela, Placas de posição e direção |
+| `21012` verde | Luz de Borda Verde |
+| `21018` azul | Luz de Borda Azul |
+
+Com isso as luzes ganham luz colorida e brilho calculado pelos pixels claros da textura (o flash das luzes
+animadas brilha, o quadro apagado não). A correção é idempotente e é refeita a cada abertura, então vale também
+para as pastas novas que o Euphoria Patcher cria quando atualiza. A cópia original fica em
+`block.properties.aeroporto-backup`. Shaderpacks em `.zip` (ex.: Photon) não são alterados.
+Código: `compat/ShaderPackCompat.java`.
+
+### Physics Mod
+Não precisa de nada: a física de quebra usa o modelo 3D do bloco, e os blocos do mod seguem a regra principal
+de blocos (menu do Physics Mod → Blocks). Dá para criar regras próprias por bloco em Blocks → Customize.
+
+## Receitas
+
+| Item | Receita |
+|---|---|
+| 8 Asfalto de Pista | 8 cascalho em volta de 1 carvão/carvão vegetal |
+| Asfalto/faixa desgastada | bloco + cascalho (sem forma) |
+| 6 Lajes | 3 asfaltos em linha (ou cortador de pedras: 1 → 2) |
+| 8 Asfalto Pintado (branco/amarelo) | 8 asfaltos em volta do corante |
+| Faixas, números, letras | **cortador de pedras** a partir do Asfalto Pintado (branco ou amarelo, normal ou desgastado) |
+| 2 Luzes de Borda | pepita de ferro + painel de vidro + pó de pedra luminosa + corante da cor |
+| 2 Luzes de Aproximação | lingote de ferro + painel de vidro + pó de pedra luminosa + redstone + corante branco |
+| Farol Rotativo | lâmpada de redstone + vidro + lingote de ferro + corantes verde e branco |
+| 2 Luzes de Obstáculo | pepita de ferro + painel de vidro + pó de pedra luminosa + redstone + corante vermelho |
+| Placa de Taxiway | qualquer placa + corantes preto e amarelo + pepita de ferro |
+| Biruta | 3 barras de ferro na coluna esquerda + lã laranja e lã branca |
+| 4 Cones | terracota laranja em "V" invertido com corante branco no meio |
+| 8 Portões de Hangar | 6 lingotes de ferro (2 linhas de 3) |
+| Radar | ferro em volta, bússola no topo central, redstone no centro |
+| Bomba de Combustível | ferro nas laterais, painel de vidro em cima, funil no meio, balde embaixo |
+| Motor de Aeronave | `IPI / RFR / IPI`: ferro, pistão, redstone, fornalha no centro |
+| Hélice | 4 tábuas em cruz com 1 lingote de ferro no meio |
+| Avião Monomotor | `WGW / IEI / WPW`: lã branca, vidro, ferro, motor no centro, hélice embaixo |
+| Helicóptero | `PPP / GEI / B B`: 3 hélices em cima, vidro + motor + ferro, barras de ferro como esquis |
+| Drone de Carga | `P P / IEI / P P`: 4 hélices nos cantos, ferro e motor no meio |
+
+## Desenvolvimento
+
+Texturas, modelos, blockstates, loot tables, tags, receitas e traduções são **gerados** por
+`tools/gen_assets.py` (requer Pillow). Depois de mexer nele:
+
+```powershell
+python tools/gen_assets.py
+$env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=$env:USERPROFILE\.gradle\uds"
+.\gradlew.bat build
+```
+
+O jar sai em `build/libs/aeroporto-1.0.0.jar`; copie para a pasta `mods` da instância.
+Os nomes dos blocos no gerador precisam bater com os registros em `Aeroporto.java`.
+
+```
+src/main/java/com/aeroporto/
+├── Aeroporto.java               registro de todos os blocos, itens, entidades e aba criativa
+├── aircraft/
+│   ├── AircraftEntity.java      base: assentos, combustível, dano, sincronia piloto → servidor
+│   ├── PlaneEntity.java         física do avião (potência, sustentação, estol, rolagem faz curva)
+│   ├── RotorcraftEntity.java    física de helicóptero/drone (pairar, inclinar para andar)
+│   ├── HelicopterEntity.java, DroneEntity.java   números de cada um
+│   └── AircraftItem.java        item que coloca a aeronave
+├── network/AeroNetwork.java     pacote de controle (rolagem, potência, trem)
+├── client/AircraftClient.java   teclas, painel, câmera; AircraftRenderer (modelos models/aircraft/*.json); AircraftSound
+└── block/
+    ├── MarkingBlock.java        asfalto pintado com direção
+    ├── LampBlock.java           blocos pequenos sem rotação (luzes, farol, cone)
+    ├── ApproachLightBlock.java  luz sequencial (direção + fase 0–7)
+    ├── TaxiSignBlock.java       placa (direção + símbolo 0–13)
+    ├── WindsockBlock.java       biruta (direção do vento + força 0–2)
+    ├── HangarDoorBlock.java     painel do portão (eixo, aberto, topo, base, energizado)
+    ├── RadarBlock.java          radar (a antena é desenhada por client/RadarRenderer)
+    ├── FuelPumpBlock.java       bomba (direção, bombeando, nível 0–4)
+    └── entity/                  RadarBlockEntity, FuelPumpBlockEntity (inventário e abastecimento)
+door/HangarDoorScheduler.java    animação fileira por fileira do portão
+compat/ImmersiveAircraftCompat   ponte por reflexão com o Immersive Aircraft (slots "boiler")
+compat/ShaderPackCompat          luzes nos shaderpacks Euphoria
+test/AeroportoGameTests          testes automáticos (portão, bomba, queda/pouso das 3 aeronaves, abastecimento, desmontar)
+```
+
+### Testes automáticos
+
+```powershell
+.\gradlew.bat runGameTestServer
+```
+
+Sobe um servidor de teste, monta os blocos num mundo vazio e confere o portão (por clique e por redstone), a bomba,
+a queda e o pouso sem piloto de cada aeronave, o abastecimento pela bomba (com o balde de lava voltando vazio)
+e o jogador desmontando o avião em poucos golpes. O voo pilotado roda no cliente do piloto e não entra nos testes.
+No jogo normal os testes ficam desligados. O abastecimento das aeronaves não entra nos testes, porque o
+Immersive Aircraft não roda no ambiente de desenvolvimento.
+
+### Como funciona o voo
+A física roda no cliente de quem pilota (igual aos barcos do vanilla), então a aeronave responde sem atraso
+mesmo em servidor. A posição vai pelo pacote padrão de veículo; rolagem, potência e trem vão por
+`AeroNetwork.Control`. Sem piloto, quem simula é o servidor (a aeronave cai e freia sozinha). O servidor
+cuida do combustível e do dano de batida.

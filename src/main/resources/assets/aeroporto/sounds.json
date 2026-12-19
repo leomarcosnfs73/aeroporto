@@ -1,0 +1,56 @@
+{
+  "plane_engine": {
+    "subtitle": "subtitles.aeroporto.plane_engine",
+    "sounds": [
+      {
+        "name": "aeroporto:plane_engine",
+        "stream": false
+      }
+    ]
+  },
+  "helicopter_start": {
+    "subtitle": "subtitles.aeroporto.helicopter_start",
+    "sounds": [
+      {
+        "name": "aeroporto:helicopter_start",
+        "stream": false
+      }
+    ]
+  },
+  "helicopter_rotor": {
+    "subtitle": "subtitles.aeroporto.helicopter_rotor",
+    "sounds": [
+      {
+        "name": "aeroporto:helicopter_rotor",
+        "stream": false
+      }
+    ]
+  },
+  "helicopter_stop": {
+    "subtitle": "subtitles.aeroporto.helicopter_stop",
+    "sounds": [
+      {
+        "name": "aeroporto:helicopter_stop",
+        "stream": false
+      }
+    ]
+  },
+  "drone_rotor": {
+    "subtitle": "subtitles.aeroporto.drone_rotor",
+    "sounds": [
+      {
+        "name": "aeroporto:drone_rotor",
+        "stream": false
+      }
+    ]
+  },
+  "stall_warning": {
+    "subtitle": "subtitles.aeroporto.stall_warning",
+    "sounds": [
+      {
+        "name": "aeroporto:stall_warning",
+        "stream": false
+      }
+    ]
+  }
+}

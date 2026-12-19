@@ -1,0 +1,84 @@
+{
+  "textures": {
+    "body": "aeroporto:block/aircraft/plane_body",
+    "white": "aeroporto:block/aircraft/paint_white",
+    "blue": "aeroporto:block/aircraft/paint_blue",
+    "red": "aeroporto:block/aircraft/paint_red",
+    "heli": "aeroporto:block/aircraft/heli_body",
+    "dark": "aeroporto:block/aircraft/metal_dark",
+    "metal": "aeroporto:block/aircraft/metal",
+    "drone": "aeroporto:block/aircraft/drone_body",
+    "deck": "aeroporto:block/aircraft/drone_deck",
+    "blade": "aeroporto:block/aircraft/blade",
+    "glass": "aeroporto:block/aircraft/glass",
+    "tire": "aeroporto:block/aircraft/tire",
+    "lamp": "aeroporto:block/aircraft/lamp",
+    "particle": "aeroporto:block/aircraft/paint_white"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        7,
+        7.5
+      ],
+      "to": [
+        8.5,
+        7.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        7.1,
+        7.4
+      ],
+      "to": [
+        13.5,
+        7.4,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blade"
+        },
+        "east": {
+          "texture": "#blade"
+        },
+        "south": {
+          "texture": "#blade"
+        },
+        "west": {
+          "texture": "#blade"
+        },
+        "up": {
+          "texture": "#blade"
+        },
+        "down": {
+          "texture": "#blade"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WGW",
+    "IEI",
+    "WPW"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:white_wool"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "E": {
+      "item": "aeroporto:aircraft_engine"
+    },
+    "P": {
+      "item": "aeroporto:propeller"
+    }
+  },
+  "result": {
+    "item": "aeroporto:plane",
+    "count": 1
+  }
+}

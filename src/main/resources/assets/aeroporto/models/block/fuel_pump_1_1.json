@@ -1,0 +1,6 @@
+{
+  "parent": "aeroporto:block/fuel_pump_base",
+  "textures": {
+    "front": "aeroporto:block/fuel_pump_front_1_1"
+  }
+}

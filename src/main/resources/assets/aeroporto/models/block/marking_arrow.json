@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "aeroporto:block/marking_arrow",
+    "bottom": "aeroporto:block/asphalt",
+    "side": "aeroporto:block/asphalt",
+    "particle": "aeroporto:block/asphalt"
+  }
+}

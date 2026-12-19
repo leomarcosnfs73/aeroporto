@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "aeroporto:block/hangar_door",
+    "roll": "aeroporto:block/hangar_door_rolled",
+    "end": "aeroporto:block/hangar_door_rolled_end"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        6,
+        3
+      ],
+      "to": [
+        16,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#roll"
+        },
+        "east": {
+          "texture": "#end"
+        },
+        "south": {
+          "texture": "#roll"
+        },
+        "west": {
+          "texture": "#end"
+        },
+        "up": {
+          "texture": "#roll"
+        },
+        "down": {
+          "texture": "#roll"
+        }
+      }
+    }
+  ]
+}

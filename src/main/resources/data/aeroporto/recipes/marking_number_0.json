@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "aeroporto:marking_full_white"
+  },
+  "result": "aeroporto:marking_number_0",
+  "count": 1
+}

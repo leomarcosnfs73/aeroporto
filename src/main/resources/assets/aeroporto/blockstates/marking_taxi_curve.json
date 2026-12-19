@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aeroporto:block/marking_taxi_curve"
+    },
+    "facing=east": {
+      "model": "aeroporto:block/marking_taxi_curve",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "aeroporto:block/marking_taxi_curve",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "aeroporto:block/marking_taxi_curve",
+      "y": 270
+    }
+  }
+}

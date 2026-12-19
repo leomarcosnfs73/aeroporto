@@ -1,0 +1,10 @@
+{
+  "parent": "aeroporto:aircraft/plane_item",
+  "textures": {
+    "body": "aeroporto:block/aircraft/plane_body_p1",
+    "white": "aeroporto:block/aircraft/plane_base_p1",
+    "blue": "aeroporto:block/aircraft/plane_acc_p1",
+    "red": "aeroporto:block/aircraft/plane_acc2_p1",
+    "particle": "aeroporto:block/aircraft/plane_base_p1"
+  }
+}

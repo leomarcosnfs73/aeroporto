@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,strength=0": {
+      "model": "aeroporto:block/windsock_0"
+    },
+    "facing=north,strength=1": {
+      "model": "aeroporto:block/windsock_1"
+    },
+    "facing=north,strength=2": {
+      "model": "aeroporto:block/windsock_2"
+    },
+    "facing=east,strength=0": {
+      "model": "aeroporto:block/windsock_0",
+      "y": 90
+    },
+    "facing=east,strength=1": {
+      "model": "aeroporto:block/windsock_1",
+      "y": 90
+    },
+    "facing=east,strength=2": {
+      "model": "aeroporto:block/windsock_2",
+      "y": 90
+    },
+    "facing=south,strength=0": {
+      "model": "aeroporto:block/windsock_0",
+      "y": 180
+    },
+    "facing=south,strength=1": {
+      "model": "aeroporto:block/windsock_1",
+      "y": 180
+    },
+    "facing=south,strength=2": {
+      "model": "aeroporto:block/windsock_2",
+      "y": 180
+    },
+    "facing=west,strength=0": {
+      "model": "aeroporto:block/windsock_0",
+      "y": 270
+    },
+    "facing=west,strength=1": {
+      "model": "aeroporto:block/windsock_1",
+      "y": 270
+    },
+    "facing=west,strength=2": {
+      "model": "aeroporto:block/windsock_2",
+      "y": 270
+    }
+  }
+}

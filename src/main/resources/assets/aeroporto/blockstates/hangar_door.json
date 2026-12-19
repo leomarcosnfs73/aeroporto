@@ -1,0 +1,116 @@
+{
+  "variants": {
+    "axis=x,bottom=false,open=false,powered=false,top=false": {
+      "model": "aeroporto:block/hangar_door"
+    },
+    "axis=x,bottom=false,open=false,powered=true,top=false": {
+      "model": "aeroporto:block/hangar_door"
+    },
+    "axis=x,bottom=true,open=false,powered=false,top=false": {
+      "model": "aeroporto:block/hangar_door_bottom"
+    },
+    "axis=x,bottom=true,open=false,powered=true,top=false": {
+      "model": "aeroporto:block/hangar_door_bottom"
+    },
+    "axis=x,bottom=false,open=false,powered=false,top=true": {
+      "model": "aeroporto:block/hangar_door"
+    },
+    "axis=x,bottom=false,open=false,powered=true,top=true": {
+      "model": "aeroporto:block/hangar_door"
+    },
+    "axis=x,bottom=true,open=false,powered=false,top=true": {
+      "model": "aeroporto:block/hangar_door_bottom"
+    },
+    "axis=x,bottom=true,open=false,powered=true,top=true": {
+      "model": "aeroporto:block/hangar_door_bottom"
+    },
+    "axis=x,bottom=false,open=true,powered=false,top=false": {
+      "model": "aeroporto:block/hangar_door_open"
+    },
+    "axis=x,bottom=false,open=true,powered=true,top=false": {
+      "model": "aeroporto:block/hangar_door_open"
+    },
+    "axis=x,bottom=true,open=true,powered=false,top=false": {
+      "model": "aeroporto:block/hangar_door_open"
+    },
+    "axis=x,bottom=true,open=true,powered=true,top=false": {
+      "model": "aeroporto:block/hangar_door_open"
+    },
+    "axis=x,bottom=false,open=true,powered=false,top=true": {
+      "model": "aeroporto:block/hangar_door_rolled"
+    },
+    "axis=x,bottom=false,open=true,powered=true,top=true": {
+      "model": "aeroporto:block/hangar_door_rolled"
+    },
+    "axis=x,bottom=true,open=true,powered=false,top=true": {
+      "model": "aeroporto:block/hangar_door_rolled"
+    },
+    "axis=x,bottom=true,open=true,powered=true,top=true": {
+      "model": "aeroporto:block/hangar_door_rolled"
+    },
+    "axis=z,bottom=false,open=false,powered=false,top=false": {
+      "model": "aeroporto:block/hangar_door",
+      "y": 90
+    },
+    "axis=z,bottom=false,open=false,powered=true,top=false": {
+      "model": "aeroporto:block/hangar_door",
+      "y": 90
+    },
+    "axis=z,bottom=true,open=false,powered=false,top=false": {
+      "model": "aeroporto:block/hangar_door_bottom",
+      "y": 90
+    },
+    "axis=z,bottom=true,open=false,powered=true,top=false": {
+      "model": "aeroporto:block/hangar_door_bottom",
+      "y": 90
+    },
+    "axis=z,bottom=false,open=false,powered=false,top=true": {
+      "model": "aeroporto:block/hangar_door",
+      "y": 90
+    },
+    "axis=z,bottom=false,open=false,powered=true,top=true": {
+      "model": "aeroporto:block/hangar_door",
+      "y": 90
+    },
+    "axis=z,bottom=true,open=false,powered=false,top=true": {
+      "model": "aeroporto:block/hangar_door_bottom",
+      "y": 90
+    },
+    "axis=z,bottom=true,open=false,powered=true,top=true": {
+      "model": "aeroporto:block/hangar_door_bottom",
+      "y": 90
+    },
+    "axis=z,bottom=false,open=true,powered=false,top=false": {
+      "model": "aeroporto:block/hangar_door_open",
+      "y": 90
+    },
+    "axis=z,bottom=false,open=true,powered=true,top=false": {
+      "model": "aeroporto:block/hangar_door_open",
+      "y": 90
+    },
+    "axis=z,bottom=true,open=true,powered=false,top=false": {
+      "model": "aeroporto:block/hangar_door_open",
+      "y": 90
+    },
+    "axis=z,bottom=true,open=true,powered=true,top=false": {
+      "model": "aeroporto:block/hangar_door_open",
+      "y": 90
+    },
+    "axis=z,bottom=false,open=true,powered=false,top=true": {
+      "model": "aeroporto:block/hangar_door_rolled",
+      "y": 90
+    },
+    "axis=z,bottom=false,open=true,powered=true,top=true": {
+      "model": "aeroporto:block/hangar_door_rolled",
+      "y": 90
+    },
+    "axis=z,bottom=true,open=true,powered=false,top=true": {
+      "model": "aeroporto:block/hangar_door_rolled",
+      "y": 90
+    },
+    "axis=z,bottom=true,open=true,powered=true,top=true": {
+      "model": "aeroporto:block/hangar_door_rolled",
+      "y": 90
+    }
+  }
+}

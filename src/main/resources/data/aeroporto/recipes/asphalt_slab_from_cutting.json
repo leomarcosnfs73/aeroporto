@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "aeroporto:asphalt"
+  },
+  "result": "aeroporto:asphalt_slab",
+  "count": 2
+}

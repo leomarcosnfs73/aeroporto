@@ -1,0 +1,212 @@
+{
+  "textures": {
+    "body": "aeroporto:block/aircraft/plane_body",
+    "white": "aeroporto:block/aircraft/paint_white",
+    "blue": "aeroporto:block/aircraft/paint_blue",
+    "red": "aeroporto:block/aircraft/paint_red",
+    "heli": "aeroporto:block/aircraft/heli_body",
+    "dark": "aeroporto:block/aircraft/metal_dark",
+    "metal": "aeroporto:block/aircraft/metal",
+    "drone": "aeroporto:block/aircraft/drone_body",
+    "deck": "aeroporto:block/aircraft/drone_deck",
+    "blade": "aeroporto:block/aircraft/blade",
+    "glass": "aeroporto:block/aircraft/glass",
+    "tire": "aeroporto:block/aircraft/tire",
+    "lamp": "aeroporto:block/aircraft/lamp",
+    "particle": "aeroporto:block/aircraft/paint_white"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        17.5,
+        7
+      ],
+      "to": [
+        9,
+        18.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark",
+          "uv": [
+            7,
+            0,
+            9,
+            1.0
+          ]
+        },
+        "east": {
+          "texture": "#dark",
+          "uv": [
+            7,
+            0,
+            9,
+            1.0
+          ]
+        },
+        "south": {
+          "texture": "#dark",
+          "uv": [
+            7,
+            0,
+            9,
+            1.0
+          ]
+        },
+        "west": {
+          "texture": "#dark",
+          "uv": [
+            7,
+            0,
+            9,
+            1.0
+          ]
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        -16,
+        17.75,
+        7.4
+      ],
+      "to": [
+        32,
+        18.25,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blade",
+          "uv": [
+            0,
+            0,
+            16,
+            0.5
+          ]
+        },
+        "east": {
+          "texture": "#blade",
+          "uv": [
+            7.4,
+            0,
+            8.6,
+            0.5
+          ]
+        },
+        "south": {
+          "texture": "#blade",
+          "uv": [
+            0,
+            0,
+            16,
+            0.5
+          ]
+        },
+        "west": {
+          "texture": "#blade",
+          "uv": [
+            7.4,
+            0,
+            8.6,
+            0.5
+          ]
+        },
+        "up": {
+          "texture": "#blade",
+          "uv": [
+            0,
+            7.4,
+            16,
+            8.6
+          ]
+        },
+        "down": {
+          "texture": "#blade",
+          "uv": [
+            0,
+            7.4,
+            16,
+            8.6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.4,
+        17.75,
+        -16
+      ],
+      "to": [
+        8.6,
+        18.25,
+        32
+      ],
+      "faces": {
+        "north": {
+          "texture": "#blade",
+          "uv": [
+            7.4,
+            0,
+            8.6,
+            0.5
+          ]
+        },
+        "east": {
+          "texture": "#blade",
+          "uv": [
+            0,
+            0,
+            16,
+            0.5
+          ]
+        },
+        "south": {
+          "texture": "#blade",
+          "uv": [
+            7.4,
+            0,
+            8.6,
+            0.5
+          ]
+        },
+        "west": {
+          "texture": "#blade",
+          "uv": [
+            0,
+            0,
+            16,
+            0.5
+          ]
+        },
+        "up": {
+          "texture": "#blade",
+          "uv": [
+            7.4,
+            0,
+            8.6,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#blade",
+          "uv": [
+            7.4,
+            0,
+            8.6,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}
