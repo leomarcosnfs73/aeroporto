@@ -1235,6 +1235,7 @@ def gen_lang():
         'aeroporto.hud.gear_down': 'Trem baixado',
         'aeroporto.hud.gear_up': 'Trem recolhido',
         'aeroporto.hud.stall': 'ESTOL!',
+        'aeroporto.hud.overspeed': 'OVERSPEED!',
         'aeroporto.hud.waiting_terrain': 'Aguardando o terreno à frente carregar…',
         'aeroporto.hud.vertical': 'Vertical %s m/s',
         'aeroporto.hud.no_fuel': 'Sem combustível!',
@@ -1256,6 +1257,7 @@ def gen_lang():
         'aeroporto.hud.gear_down': 'Gear down',
         'aeroporto.hud.gear_up': 'Gear up',
         'aeroporto.hud.stall': 'STALL!',
+        'aeroporto.hud.overspeed': 'OVERSPEED!',
         'aeroporto.hud.waiting_terrain': 'Waiting for the terrain ahead to load…',
         'aeroporto.hud.vertical': 'Vertical %s m/s',
         'aeroporto.hud.no_fuel': 'Out of fuel!',
@@ -1293,7 +1295,8 @@ def gen_lang():
               'helicopter_rotor': ('Rotor de helicóptero', 'Helicopter rotor'),
               'helicopter_stop': ('Rotor de helicóptero desligando', 'Helicopter rotor winding down'),
               'drone_rotor': ('Hélices de drone', 'Drone propellers'),
-              'stall_warning': ('Alarme de estol', 'Stall warning')}
+              'stall_warning': ('Alarme de estol', 'Stall warning'),
+              'overspeed_warning': ('Alarme de excesso de velocidade', 'Overspeed warning')}
     for k, (p_, e) in sounds.items():
         pt[f'subtitles.{MOD}.{k}'], en[f'subtitles.{MOD}.{k}'] = p_, e
     # Os .ogg ficam em assets/aeroporto/sounds/ (feitos por tools/make_sound_loops.py; este script não os apaga).

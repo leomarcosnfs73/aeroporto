@@ -52,5 +52,14 @@
         "stream": false
       }
     ]
+  },
+  "overspeed_warning": {
+    "subtitle": "subtitles.aeroporto.overspeed_warning",
+    "sounds": [
+      {
+        "name": "aeroporto:overspeed_warning",
+        "stream": false
+      }
+    ]
   }
 }

@@ -328,6 +328,25 @@ public class AeroportoGameTests {
         h.succeed();
     }
 
+    /** Faixas do velocímetro e alarme de overspeed: amarelo acima de 150, alarme acima de 180, desliga abaixo de 175. */
+    @GameTest(template = "empty8")
+    public static void overspeedBands(GameTestHelper h) {
+        if (PlaneEntity.speedBand(141) != 0 || PlaneEntity.speedBand(160) != 1 || PlaneEntity.speedBand(197) != 2) {
+            h.fail("faixas de velocidade erradas");
+        }
+        AircraftEntity e = h.spawn(Aeroporto.PLANE.get(), new BlockPos(4, 3, 4));
+        PlaneEntity plane = (PlaneEntity) e;
+        java.util.function.DoubleFunction<Boolean> at = kmh -> {
+            plane.setDeltaMovement(new Vec3(0, 0, kmh / 72.0));          // blocos/tick = km/h / 72
+            return plane.isOverspeed();
+        };
+        if (at.apply(170)) h.fail("alarme abaixo da VNE");
+        if (!at.apply(190)) h.fail("sem alarme acima da VNE");
+        if (!at.apply(177)) h.fail("alarme desligou antes de cair abaixo de 175");
+        if (at.apply(170)) h.fail("alarme não desligou abaixo de 175");
+        h.succeed();
+    }
+
     /** Toda aeronave nova sai com uma pintura válida. */
     @GameTest(template = "empty8")
     public static void aircraftGetsPalette(GameTestHelper h) {

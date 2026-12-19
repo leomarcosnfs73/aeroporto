@@ -101,6 +101,7 @@
   "aeroporto.hud.gear_down": "Gear down",
   "aeroporto.hud.gear_up": "Gear up",
   "aeroporto.hud.stall": "STALL!",
+  "aeroporto.hud.overspeed": "OVERSPEED!",
   "aeroporto.hud.waiting_terrain": "Waiting for the terrain ahead to load…",
   "aeroporto.hud.vertical": "Vertical %s m/s",
   "aeroporto.hud.no_fuel": "Out of fuel!",
@@ -122,5 +123,6 @@
   "subtitles.aeroporto.helicopter_rotor": "Helicopter rotor",
   "subtitles.aeroporto.helicopter_stop": "Helicopter rotor winding down",
   "subtitles.aeroporto.drone_rotor": "Drone propellers",
-  "subtitles.aeroporto.stall_warning": "Stall warning"
+  "subtitles.aeroporto.stall_warning": "Stall warning",
+  "subtitles.aeroporto.overspeed_warning": "Overspeed warning"
 }

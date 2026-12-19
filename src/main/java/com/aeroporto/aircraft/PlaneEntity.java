@@ -85,6 +85,25 @@ public class PlaneEntity extends AircraftEntity {
     }
 
     /** Asa em estol agora (só faz sentido para quem simula o voo). */
+    /**
+     * Velocímetro com faixas como num Cessna 172: verde até 150 km/h, amarelo (cautela) até a VNE de 180 km/h e
+     * vermelho acima ("never exceed"). Em voo reto o avião chega a ~141 km/h; passar disso só mergulhando.
+     */
+    public static final double CAUTION_KMH = 150, VNE_KMH = 180, VNE_CLEAR_KMH = 175;
+    private boolean overspeedLatch;
+
+    /** 0 = normal, 1 = faixa amarela, 2 = acima da VNE. */
+    public static int speedBand(double kmh) {
+        return kmh > VNE_KMH ? 2 : kmh > CAUTION_KMH ? 1 : 0;
+    }
+
+    /** Acima da VNE: liga em 180 km/h e só desliga abaixo de 175 (sem o alarme ficar piscando no limite). */
+    public boolean isOverspeed() {
+        double kmh = speedKmh();
+        overspeedLatch = overspeedLatch ? kmh > VNE_CLEAR_KMH : kmh > VNE_KMH;
+        return overspeedLatch;
+    }
+
     public boolean isWingStalled() {
         return stalled;
     }

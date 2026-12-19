@@ -88,7 +88,7 @@ public final class AircraftClient {
             if (event.phase != TickEvent.Phase.END) return;
             Minecraft mc = Minecraft.getInstance();
             if (hintTicks > 0) hintTicks--;
-            StallWarningSound.tick(mc);
+            CockpitAlarmSound.tick(mc);
             while (GEAR.consumeClick()) {
                 if (mc.player != null && mc.player.getVehicle() instanceof PlaneEntity plane && plane.getControllingPassenger() == mc.player) {
                     plane.toggleGear();
@@ -163,7 +163,9 @@ public final class AircraftClient {
         float fuel = aircraft.getFuel() / (float) aircraft.spec().maxFuel();
         float health = aircraft.getHealth() / aircraft.spec().maxHealth();
 
-        g.drawString(font, Component.translatable("aeroporto.hud.speed", speed), x, y, 0xFFFFFF);
+        int band = plane ? PlaneEntity.speedBand(aircraft.speedKmh()) : 0;
+        g.drawString(font, Component.translatable("aeroporto.hud.speed", speed), x, y,
+                band == 2 ? 0xFF5252 : band == 1 ? 0xFFD54F : 0xFFFFFF);
         g.drawString(font, Component.translatable("aeroporto.hud.altitude", altitude), x + 66, y, 0xFFFFFF);
         bar(g, font, x, y + 12, Component.translatable(plane ? "aeroporto.hud.throttle" : "aeroporto.hud.rotor"), throttle, 0xFF4FC3F7);
         bar(g, font, x, y + 24, Component.translatable("aeroporto.hud.fuel"), fuel, fuel < 0.15F ? 0xFFFF5252 : 0xFFFFB300);
@@ -172,8 +174,11 @@ public final class AircraftClient {
             boolean gear = aircraft.isGearDown();
             g.drawString(font, Component.translatable(gear ? "aeroporto.hud.gear_down" : "aeroporto.hud.gear_up"),
                     x, y + 48, gear ? 0xA5D6A7 : 0xFFCC80);
-            if (((PlaneEntity) aircraft).isStalling()) {
+            PlaneEntity p = (PlaneEntity) aircraft;
+            if (p.isStalling()) {
                 g.drawString(font, Component.translatable("aeroporto.hud.stall"), x + 70, y + 48, 0xFF5252);
+            } else if (p.isOverspeed() && (mc.level.getGameTime() / 5) % 2 == 0) {     // pisca
+                g.drawString(font, Component.translatable("aeroporto.hud.overspeed"), x + 70, y + 48, 0xFF5252);
             }
         } else if (aircraft instanceof RotorcraftEntity) {
             double vy = aircraft.getDeltaMovement().y * 20;

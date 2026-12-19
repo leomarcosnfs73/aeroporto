@@ -101,6 +101,7 @@
   "aeroporto.hud.gear_down": "Trem baixado",
   "aeroporto.hud.gear_up": "Trem recolhido",
   "aeroporto.hud.stall": "ESTOL!",
+  "aeroporto.hud.overspeed": "OVERSPEED!",
   "aeroporto.hud.waiting_terrain": "Aguardando o terreno à frente carregar…",
   "aeroporto.hud.vertical": "Vertical %s m/s",
   "aeroporto.hud.no_fuel": "Sem combustível!",
@@ -122,5 +123,6 @@
   "subtitles.aeroporto.helicopter_rotor": "Rotor de helicóptero",
   "subtitles.aeroporto.helicopter_stop": "Rotor de helicóptero desligando",
   "subtitles.aeroporto.drone_rotor": "Hélices de drone",
-  "subtitles.aeroporto.stall_warning": "Alarme de estol"
+  "subtitles.aeroporto.stall_warning": "Alarme de estol",
+  "subtitles.aeroporto.overspeed_warning": "Alarme de excesso de velocidade"
 }

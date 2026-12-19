@@ -9,6 +9,8 @@ Rode este script ali e converta os .wav:  ffmpeg -i X.wav -c:a libvorbis -q:a 5 
 Depois copie os .ogg para src/main/resources/assets/aeroporto/sounds/.
 Desligamento do helicóptero (Helicopter_Landing_-_Sound_Effect.mp3): 21,25–46,5 s (depois do toque no chão),
 volume do começo igualado ao loop do rotor.
+Alarme de overspeed (737_Overspeed_alarm.mp3 -> h5.raw): o "clacker" repete a cada ~0,61 s; loop de 4 ciclos
+(0,60–3,04 s) com 30 ms de fade cruzado.
 Alarme de estol (Airbus_A320_A330_Stall_Warning_Alarm.mp3): um ciclo de 3,80 a 6,69 s, cortado nos silêncios.
 Trechos: avião 44–53 s do Cessna; rotor 5–35 s (o arquivo se repete a cada 30 s); drone 2–9 s; partida 33–41,3 s.
 """
@@ -49,3 +51,9 @@ st=[s*g for s in fade(seg(start,33.0,41.3), 0.6, 0.15)]
 pk=max(abs(v) for v in st)
 if pk>0.89: st=[v*0.89/pk for v in st]
 save('helicopter_start', st); print('helicopter_start', f'{len(st)/SR:.1f}s')
+
+# alarme de overspeed (só roda se h5.raw existir)
+import os
+if os.path.exists('h5.raw'):
+    ov,g=norm(loop(load(5), 0.60, 3.04, 0.03)); save('overspeed_warning', ov)
+    print('overspeed_warning', f'{len(ov)/SR:.2f}s ganho {20*math.log10(g):+.1f} dB')

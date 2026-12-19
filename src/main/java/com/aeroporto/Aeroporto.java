@@ -64,6 +64,7 @@ public class Aeroporto {
     public static final RegistryObject<SoundEvent> HELICOPTER_STOP_SOUND = sound("helicopter_stop");
     public static final RegistryObject<SoundEvent> DRONE_ROTOR_SOUND = sound("drone_rotor");
     public static final RegistryObject<SoundEvent> STALL_WARNING_SOUND = sound("stall_warning");
+    public static final RegistryObject<SoundEvent> OVERSPEED_WARNING_SOUND = sound("overspeed_warning");
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
