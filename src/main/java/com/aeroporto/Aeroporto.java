@@ -118,6 +118,14 @@ public class Aeroporto {
             () -> new LightBlock(light(13), Block.box(4, 0, 4, 12, 10, 12)));
     public static final RegistryObject<LightBlock> OBSTRUCTION_LIGHT = block("obstruction_light",
             () -> new LightBlock(light(7), Block.box(5.5, 0, 5.5, 10.5, 7.5, 10.5)));
+    /** Cores extras da luz de obstáculo (a vermelha é a {@link #OBSTRUCTION_LIGHT}). */
+    public static final String[] OBSTRUCTION_COLORS = {"white", "orange", "yellow", "lime", "green", "cyan",
+            "light_blue", "blue", "purple", "pink"};
+
+    static {
+        for (String c : OBSTRUCTION_COLORS) block("obstruction_light_" + c,
+                () -> new LightBlock(light(7), Block.box(5.5, 0, 5.5, 10.5, 7.5, 10.5)));
+    }
 
     // ---------- Sinalização ----------
     public static final RegistryObject<TaxiSignBlock> TAXIWAY_SIGN = block("taxiway_sign",

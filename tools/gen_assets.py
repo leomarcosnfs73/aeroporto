@@ -21,6 +21,14 @@ GLYPHS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'l', 'r', 'c']
 LIGHT_COLORS = {'white': (255, 250, 225), 'blue': (70, 130, 255), 'red': (245, 45, 40),
                 'green': (70, 235, 100), 'yellow': (255, 195, 40)}
 # Símbolos da placa de taxiway, na ordem do valor "symbol" do blockstate (TaxiSignBlock.SYMBOLS).
+# Luzes de obstáculo coloridas (a vermelha é a original 'obstruction_light'): cor, nome pt, nome en.
+OBSTRUCTION_COLORS = {
+    'white': ((255, 250, 235), 'Branca', 'White'), 'orange': ((255, 130, 20), 'Laranja', 'Orange'),
+    'yellow': ((255, 215, 30), 'Amarela', 'Yellow'), 'lime': ((150, 255, 40), 'Verde-Limão', 'Lime'),
+    'green': ((40, 220, 70), 'Verde', 'Green'), 'cyan': ((30, 230, 230), 'Ciano', 'Cyan'),
+    'light_blue': ((110, 190, 255), 'Azul-Claro', 'Light Blue'), 'blue': ((50, 90, 255), 'Azul', 'Blue'),
+    'purple': ((170, 70, 255), 'Roxa', 'Purple'), 'pink': ((255, 110, 190), 'Rosa', 'Pink'),
+}
 SIGN_SYMBOLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'left', 'up', 'right', 'upleft', 'upright', 'PARE']
 
 ALL_BLOCKS = []  # ordem da aba criativa (só para conferência)
@@ -245,6 +253,10 @@ def gen_light_textures():
     # Luz de obstáculo: vermelha, pisca devagar.
     save('obstruction_light', strip([lens((255, 40, 30)), lens((90, 20, 20), 0.9)]),
          {'frames': [{'index': 0, 'time': 20}, {'index': 1, 'time': 20}]})
+    for c, (rgb, _, _) in OBSTRUCTION_COLORS.items():
+        dark = tuple(int(v * 0.33) for v in rgb)
+        save(f'obstruction_light_{c}', strip([lens(rgb), lens(dark, 0.9)]),
+             {'frames': [{'index': 0, 'time': 20}, {'index': 1, 'time': 20}]})
 
     # Biruta e cone.
     save('windsock_orange', flat((240, 112, 30), 6, 20))
@@ -453,6 +465,17 @@ def gen_light_models():
             el([7, 7, 7], [9, 7.5, 9], '#metal')]})
     simple('obstruction_light')
     item_model('obstruction_light', f'{MOD}:block/obstruction_light')
+    for c in OBSTRUCTION_COLORS:
+        n = f'obstruction_light_{c}'
+        model(n, {
+            'parent': 'minecraft:block/block',
+            'textures': {'particle': t('metal_dark'), 'metal': t('metal_dark'), 'lens': t(n)},
+            'elements': [
+                el([6, 0, 6], [10, 2, 10], '#metal'),
+                el([5.5, 2, 5.5], [10.5, 7, 10.5], '#lens', glow=True),
+                el([7, 7, 7], [9, 7.5, 9], '#metal')]})
+        simple(n)
+        item_model(n, f'{MOD}:block/{n}')
 
 
 def gen_sign_models():
@@ -854,7 +877,8 @@ def gen_hangar_models():
 # Luzes que acendem e apagam com a mão vazia (propriedade lit). Ícone maior no inventário: (escala, subida em px).
 SWITCH_LIGHTS = {**{'edge_light_' + c: (1.1, 3) for c in LIGHT_COLORS},
                  'obstruction_light': (1.2, 4), 'rotating_beacon': (0.95, 2.5), 'heliport_beacon': (0.95, 2.5),
-                 'hangar_lamp': (1.0, -4)}
+                 'hangar_lamp': (1.0, -4),
+                 **{'obstruction_light_' + c: (1.2, 4) for c in OBSTRUCTION_COLORS}}
 
 
 def dim_texture(name):
@@ -1602,7 +1626,9 @@ def all_block_names():
     names = ['asphalt', 'asphalt_worn', 'asphalt_slab', 'asphalt_worn_slab']
     names += LINE_MARKINGS + ['marking_number_' + g for g in GLYPHS] + [m + '_worn' for m in LINE_MARKINGS]
     names += ['edge_light_' + c for c in LIGHT_COLORS]
-    names += ['approach_light', 'rotating_beacon', 'obstruction_light', 'taxiway_sign', 'windsock', 'traffic_cone']
+    names += ['approach_light', 'rotating_beacon', 'obstruction_light']
+    names += ['obstruction_light_' + c for c in OBSTRUCTION_COLORS]
+    names += ['taxiway_sign', 'windsock', 'traffic_cone']
     names += ['hangar_door', 'radar', 'fuel_pump']
     names += HANGAR_BLOCKS
     names += ['distiller', 'pump_distiller']
@@ -1633,6 +1659,8 @@ def gen_data():
         tags = os.path.join(BASE, 'data', 'minecraft', 'tags', kind)
         write_json(os.path.join(tags, 'slabs.json'), {'replace': False, 'values': slabs})
         write_json(os.path.join(tags, 'stairs.json'), {'replace': False, 'values': [f'{MOD}:hangar_roof_stairs']})
+    write_json(os.path.join(DATA, 'tags', 'items', 'obstruction_lights.json'),
+               {'replace': False, 'values': [f'{MOD}:obstruction_light'] + [f'{MOD}:obstruction_light_{c}' for c in OBSTRUCTION_COLORS]})
 
     rec = os.path.join(DATA, 'recipes')
     if os.path.isdir(rec):
@@ -1680,6 +1708,12 @@ def gen_data():
     shapeless('approach_light', ['iron_ingot', 'glass_pane', 'glowstone_dust', 'redstone', 'white_dye'], 'approach_light', 2)
     shapeless('rotating_beacon', ['redstone_lamp', 'glass', 'iron_ingot', 'green_dye', 'white_dye'], 'rotating_beacon')
     shapeless('obstruction_light', ['iron_nugget', 'glass_pane', 'glowstone_dust', 'redstone', 'red_dye'], 'obstruction_light', 2)
+    for c in OBSTRUCTION_COLORS:
+        shapeless('obstruction_light_' + c, ['iron_nugget', 'glass_pane', 'glowstone_dust', 'redstone', c + '_dye'],
+                  'obstruction_light_' + c, 2)
+        # Tingir: luz de obstáculo de qualquer cor + corante
+        shapeless('obstruction_light_' + c + '_dyeing', ['#aeroporto:obstruction_lights', c + '_dye'], 'obstruction_light_' + c)
+    shapeless('obstruction_light_red_dyeing', ['#aeroporto:obstruction_lights', 'red_dye'], 'obstruction_light')
     shapeless('taxiway_sign', ['#minecraft:signs', 'black_dye', 'yellow_dye', 'iron_nugget'], 'taxiway_sign')
     shaped('windsock', ['IO', 'IW', 'I '], {'I': 'iron_bars', 'O': 'orange_wool', 'W': 'white_wool'}, 'windsock')
     shaped('traffic_cone', [' O ', 'OWO'], {'O': 'orange_terracotta', 'W': 'white_dye'}, 'traffic_cone', 4)
@@ -1770,6 +1804,8 @@ def gen_lang():
     name('approach_light', 'Luz de Aproximação Sequencial', 'Sequenced Approach Light')
     name('rotating_beacon', 'Farol Rotativo de Aeródromo', 'Rotating Aerodrome Beacon')
     name('obstruction_light', 'Luz de Obstáculo', 'Obstruction Light')
+    for c, (_, p, e) in OBSTRUCTION_COLORS.items():
+        name('obstruction_light_' + c, f'Luz de Obstáculo {p}', f'{e} Obstruction Light')
     name('taxiway_sign', 'Placa de Taxiway', 'Taxiway Sign')
     name('windsock', 'Biruta', 'Windsock')
     name('traffic_cone', 'Cone de Sinalização', 'Traffic Cone')

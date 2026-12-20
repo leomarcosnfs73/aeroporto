@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "aeroporto:obstruction_light",
+    "aeroporto:obstruction_light_white",
+    "aeroporto:obstruction_light_orange",
+    "aeroporto:obstruction_light_yellow",
+    "aeroporto:obstruction_light_lime",
+    "aeroporto:obstruction_light_green",
+    "aeroporto:obstruction_light_cyan",
+    "aeroporto:obstruction_light_light_blue",
+    "aeroporto:obstruction_light_blue",
+    "aeroporto:obstruction_light_purple",
+    "aeroporto:obstruction_light_pink"
+  ]
+}

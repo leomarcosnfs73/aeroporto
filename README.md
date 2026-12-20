@@ -12,7 +12,7 @@ do GTA V para PC. Tudo fica na aba **LCS Aeroporto** do menu criativo (é també
 | Marcações brancas | Faixa Central, Faixa Lateral, Faixas de Cabeceira, Seta, Asfalto Pintado de Branco, Números 0–9, Letras L/R/C |
 | Marcações amarelas | Linha de Taxiamento, Curva de Taxiamento, Linha de Espera, Asfalto Pintado de Amarelo |
 | Desgastadas | Versão "Desgastada" de todas as faixas (tinta falhando, asfalto rachado) |
-| Iluminação | Luzes de Borda (branca, azul, vermelha, verde, amarela), Luz de Aproximação Sequencial, Farol Rotativo, Luz de Obstáculo |
+| Iluminação | Luzes de Borda (branca, azul, vermelha, verde, amarela), Luz de Aproximação Sequencial, Farol Rotativo, Luz de Obstáculo (vermelha + 10 cores: branca, laranja, amarela, verde-limão, verde, ciano, azul-claro, azul, roxa, rosa) |
 | Sinalização | Placa de Taxiway (A–H, setas, PARE), Biruta, Cone |
 | Estruturas | Portão de Hangar, Radar de Aeródromo, Bomba de Combustível (reservatório), Destilador de AVGAS, Destilador Acoplado |
 | Hangar | Chapa Ondulada (cinza, branca, verde-oliva, enferrujada), Telhado de Chapa (+ escada e laje), Viga de Aço, Piso de Hangar (liso e com faixa amarela), Faixa Zebrada, Luminária de Hangar |
@@ -188,11 +188,17 @@ shaderpack **extraído em pasta** no padrão Euphoria Patches (ex.: `Complementa
 
 | ID do shader | Blocos |
 |---|---|
-| `21000` branca | Luz de Borda Branca, Luz de Aproximação, Farol Rotativo, Luminária de Hangar, Farol de Heliponto |
+| `21000` branca | Luz de Borda Branca, Luz de Aproximação, Farol Rotativo, Luminária de Hangar, Farol de Heliponto, Luz de Obstáculo Branca |
 | `21004` vermelha | Luz de Borda Vermelha, Luz de Obstáculo, Placa PARE |
-| `21008` amarela | Luz de Borda Amarela, Placas de posição e direção |
-| `21012` verde | Luz de Borda Verde |
-| `21018` azul | Luz de Borda Azul |
+| `21006` laranja | Luz de Obstáculo Laranja |
+| `21008` amarela | Luz de Borda Amarela, Luz de Obstáculo Amarela, Placas de posição e direção |
+| `21010` verde-limão | Luz de Obstáculo Verde-Limão |
+| `21012` verde | Luz de Borda Verde, Luz de Obstáculo Verde |
+| `21014` ciano | Luz de Obstáculo Ciano |
+| `21016` azul-claro | Luz de Obstáculo Azul-Claro |
+| `21018` azul | Luz de Borda Azul, Luz de Obstáculo Azul |
+| `21020` roxa | Luz de Obstáculo Roxa |
+| `21024` rosa | Luz de Obstáculo Rosa |
 
 Com isso as luzes ganham luz colorida e brilho calculado pelos pixels claros da textura (o flash das luzes
 animadas brilha, o quadro apagado não). A correção é idempotente e é refeita a cada abertura, então vale também
@@ -223,7 +229,8 @@ de blocos (menu do Physics Mod → Blocks). Dá para criar regras próprias por 
 | 2 Luzes de Borda | pepita de ferro + painel de vidro + pó de pedra luminosa + corante da cor |
 | 2 Luzes de Aproximação | lingote de ferro + painel de vidro + pó de pedra luminosa + redstone + corante branco |
 | Farol Rotativo | lâmpada de redstone + vidro + lingote de ferro + corantes verde e branco |
-| 2 Luzes de Obstáculo | pepita de ferro + painel de vidro + pó de pedra luminosa + redstone + corante vermelho |
+| 2 Luzes de Obstáculo | pepita de ferro + painel de vidro + pó de pedra luminosa + redstone + corante (vermelho ou a cor desejada) |
+| Trocar a cor | qualquer Luz de Obstáculo + corante da nova cor |
 | Placa de Taxiway | qualquer placa + corantes preto e amarelo + pepita de ferro |
 | Biruta | 3 barras de ferro na coluna esquerda + lã laranja e lã branca |
 | 4 Cones | terracota laranja em "V" invertido com corante branco no meio |

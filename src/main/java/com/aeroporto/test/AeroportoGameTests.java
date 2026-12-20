@@ -156,6 +156,23 @@ public class AeroportoGameTests {
         h.succeed();
     }
 
+    /** As 10 cores extras da luz de obstáculo existem, saem acesas (nível 7) e apagam. */
+    @GameTest(template = "empty8")
+    public static void obstructionLightColors(GameTestHelper h) {
+        for (String c : Aeroporto.OBSTRUCTION_COLORS) {
+            var block = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(
+                    new net.minecraft.resources.ResourceLocation(Aeroporto.MODID, "obstruction_light_" + c));
+            if (!(block instanceof com.aeroporto.block.LightBlock)) {
+                h.fail("falta obstruction_light_" + c);
+                return;
+            }
+            var on = block.defaultBlockState();
+            if (on.getLightEmission() != 7) h.fail(c + " não ilumina 7");
+            if (on.setValue(com.aeroporto.block.LightBlock.LIT, false).getLightEmission() != 0) h.fail(c + " não apaga");
+        }
+        h.succeed();
+    }
+
     private static void floor(GameTestHelper h) {
         for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
     }
