@@ -52,6 +52,12 @@ soltar o mouse, depois de 2,5 s ela volta sozinha, suavemente, para trás da aer
 O boneco fica parado no assento ou no deck: o corpo acompanha a aeronave, sem balançar as pernas nem a capa. O painel no canto mostra
 velocidade, altitude, potência/rotor, combustível, estrutura, trem de pouso e aviso de **ESTOL**.
 
+**Ajuda de controles:** no canto inferior direito, enquanto pilota, um painel mostra cada tecla desenhada com o que
+ela faz em palavras simples ("Mais rápido", "Subir ↑", "Virar ← →", "Sair da aeronave"), com textos próprios para o
+avião e para helicóptero/drone. A tecla acende em amarelo enquanto está apertada; as do teclado numérico são azuis e
+aparecem só com o número. Usa as teclas que o jogador configurou. **H** esconde/mostra o painel (configurável). Ele
+encolhe sozinho para caber ao lado da barra de itens.
+
 **Controles padrão (inspirados no GTA V para PC; mudam em Opções → Controles → "Aeroporto: aeronaves"):**
 
 | Tecla | Avião | Helicóptero / Drone |

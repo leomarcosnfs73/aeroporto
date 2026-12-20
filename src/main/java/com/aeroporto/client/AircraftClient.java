@@ -39,9 +39,11 @@ public final class AircraftClient {
     public static final KeyMapping ROLL_LEFT = key("roll_left", GLFW.GLFW_KEY_KP_4);
     public static final KeyMapping ROLL_RIGHT = key("roll_right", GLFW.GLFW_KEY_KP_6);
     public static final KeyMapping GEAR = key("gear", GLFW.GLFW_KEY_G);
+    public static final KeyMapping HELP = key("help", GLFW.GLFW_KEY_H);
 
     private static CameraType cameraBeforeBoarding;
-    private static int hintTicks;
+    /** Painel de controles no canto (H esconde/mostra; vale para a sessão inteira). */
+    private static boolean showHelp = true;
 
     private AircraftClient() {}
 
@@ -72,6 +74,7 @@ public final class AircraftClient {
             event.register(ROLL_LEFT);
             event.register(ROLL_RIGHT);
             event.register(GEAR);
+            event.register(HELP);
         }
 
         @SubscribeEvent
@@ -95,7 +98,9 @@ public final class AircraftClient {
         public static void tick(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
             Minecraft mc = Minecraft.getInstance();
-            if (hintTicks > 0) hintTicks--;
+            while (HELP.consumeClick()) {
+                if (mc.player != null && mc.player.getVehicle() instanceof AircraftEntity) showHelp = !showHelp;
+            }
             CockpitAlarmSound.tick(mc);
             BlueprintPreview.tick(mc);
             while (GEAR.consumeClick()) {
@@ -116,7 +121,6 @@ public final class AircraftClient {
             if (event.isMounting()) {
                 cameraBeforeBoarding = mc.options.getCameraType();
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                hintTicks = 200;
             } else if (cameraBeforeBoarding != null) {
                 mc.options.setCameraType(cameraBeforeBoarding);
                 cameraBeforeBoarding = null;
@@ -199,14 +203,110 @@ public final class AircraftClient {
         if (aircraft.getFuel() <= 0 && !mc.player.getAbilities().instabuild) {
             g.drawCenteredString(font, Component.translatable("aeroporto.hud.no_fuel"), width / 2, height / 2 + 20, 0xFF5252);
         }
-        if (hintTicks > 0) {
-            String key = plane ? "aeroporto.hud.hint_plane" : "aeroporto.hud.hint_rotor";
-            int alpha = Mth.clamp(hintTicks * 8, 0, 255) << 24;
-            g.drawCenteredString(font, Component.translatable(key,
-                    PITCH_UP.getTranslatedKeyMessage(), PITCH_DOWN.getTranslatedKeyMessage(),
-                    ROLL_LEFT.getTranslatedKeyMessage(), ROLL_RIGHT.getTranslatedKeyMessage(),
-                    GEAR.getTranslatedKeyMessage(), mc.options.keyShift.getTranslatedKeyMessage()), width / 2, 12, 0xFFFFFF | alpha);
+        if (showHelp) drawControls(g, font, mc, width, height, plane);
+        else {
+            Component tip = Component.translatable("aeroporto.help.show", keyLabel(HELP));
+            g.drawString(font, tip, width - font.width(tip) - 6, height - 14, 0xAAFFFFFF);
         }
+    }
+
+    // ---------------------------------------------------------------- ajuda de controles (canto inferior direito)
+    /** Uma linha do painel: teclas desenhadas + texto simples. */
+    private record HelpRow(KeyMapping[] keys, String text) {
+        static HelpRow of(String text, KeyMapping... keys) {
+            return new HelpRow(keys, text);
+        }
+    }
+
+    private static void drawControls(GuiGraphics g, Font font, Minecraft mc, int width, int height, boolean plane) {
+        var o = mc.options;
+        java.util.List<HelpRow> rows = plane
+                ? java.util.List.of(
+                        HelpRow.of("aeroporto.help.plane.faster", o.keyUp),
+                        HelpRow.of("aeroporto.help.plane.slower", o.keyDown),
+                        HelpRow.of("aeroporto.help.plane.turn", o.keyLeft, o.keyRight),
+                        HelpRow.of("aeroporto.help.plane.up", PITCH_UP),
+                        HelpRow.of("aeroporto.help.plane.down", PITCH_DOWN),
+                        HelpRow.of("aeroporto.help.plane.roll", ROLL_LEFT, ROLL_RIGHT),
+                        HelpRow.of("aeroporto.help.plane.gear", GEAR),
+                        HelpRow.of("aeroporto.help.exit", o.keyShift))
+                : java.util.List.of(
+                        HelpRow.of("aeroporto.help.rotor.up", o.keyUp),
+                        HelpRow.of("aeroporto.help.rotor.down", o.keyDown),
+                        HelpRow.of("aeroporto.help.rotor.turn", o.keyLeft, o.keyRight),
+                        HelpRow.of("aeroporto.help.rotor.forward", PITCH_DOWN),
+                        HelpRow.of("aeroporto.help.rotor.back", PITCH_UP),
+                        HelpRow.of("aeroporto.help.rotor.sideways", ROLL_LEFT, ROLL_RIGHT),
+                        HelpRow.of("aeroporto.help.exit", o.keyShift));
+        boolean keypad = false;
+        int keysW = 0, textW = 0;
+        for (HelpRow r : rows) {
+            int w = 0;
+            for (KeyMapping k : r.keys()) {
+                w += capWidth(font, keyLabel(k)) + 2;
+                keypad |= isKeypad(k);
+            }
+            keysW = Math.max(keysW, w);
+            textW = Math.max(textW, font.width(Component.translatable(r.text())));
+        }
+        Component title = Component.translatable("aeroporto.help.title");
+        java.util.List<Component> notes = new java.util.ArrayList<>();
+        if (keypad) notes.add(Component.translatable("aeroporto.help.keypad"));
+        notes.add(Component.translatable("aeroporto.help.hide", keyLabel(HELP)));
+        int innerW = Math.max(keysW + 4 + textW, font.width(title));
+        for (Component n : notes) innerW = Math.max(innerW, font.width(n));
+        int rowH = 14;
+        int panelW = innerW + 10, panelH = 14 + rows.size() * rowH + notes.size() * 10 + 6;
+        // Cabe à direita da barra de itens (182 px no centro) sem cobrir nada: encolhe se a tela for pequena.
+        float avail = (width - 182) / 2F - 10;
+        float scale = Mth.clamp(Math.min(avail / panelW, height * 0.62F / panelH), 0.5F, 1F);
+        g.pose().pushPose();
+        g.pose().translate(width - 6, height - 4, 0);
+        g.pose().scale(scale, scale, 1);
+        int x = -panelW, y = -panelH;
+        g.fill(x, y, x + panelW, y + panelH, 0x90000000);
+        g.drawString(font, title, x + 5, y + 4, 0xFFD54F);
+        int ry = y + 16;
+        for (HelpRow r : rows) {
+            int kx = x + 5;
+            for (KeyMapping k : r.keys()) kx += drawCap(g, font, kx, ry, keyLabel(k), k.isDown(), isKeypad(k)) + 2;
+            g.drawString(font, Component.translatable(r.text()), x + 5 + keysW + 4, ry + 2, 0xFFFFFF);
+            ry += rowH;
+        }
+        for (Component n : notes) {
+            g.drawString(font, n, x + 5, ry + 1, 0x9E9E9E);
+            ry += 10;
+        }
+        g.pose().popPose();
+    }
+
+    private static boolean isKeypad(KeyMapping k) {
+        return k.getKey().getName().startsWith("key.keyboard.keypad.");
+    }
+
+    /** Nome curto da tecla: "Numérico 5" vira "5"; nomes longos são encurtados. */
+    private static String keyLabel(KeyMapping k) {
+        String s = k.getTranslatedKeyMessage().getString();
+        if (isKeypad(k) && s.contains(" ")) s = s.substring(s.lastIndexOf(' ') + 1);
+        return s.length() > 7 ? s.substring(0, 6) + "." : s;
+    }
+
+    private static int capWidth(Font font, String label) {
+        return Math.max(12, font.width(label) + 6);
+    }
+
+    /** Teclinha desenhada; acende em amarelo enquanto está apertada. Teclado numérico em azul. */
+    private static int drawCap(GuiGraphics g, Font font, int x, int y, String label, boolean down, boolean keypad) {
+        int w = capWidth(font, label), h = 12;
+        int face = down ? 0xFFFFD54F : keypad ? 0xFF5C7FA8 : 0xFF6B6B6B;
+        int light = down ? 0xFFFFF59D : keypad ? 0xFF8FB0D6 : 0xFFA0A0A0;
+        int dark = down ? 0xFFC79A00 : keypad ? 0xFF33506F : 0xFF3A3A3A;
+        int oy = down ? 1 : 0;                                       // apertada "afunda" um pixel
+        g.fill(x, y + oy, x + w, y + h, dark);
+        g.fill(x, y + oy, x + w - 1, y + h - 2 + oy - (down ? 1 : 0), light);
+        g.fill(x + 1, y + 1 + oy, x + w - 1, y + h - 2, face);
+        g.drawCenteredString(font, label, x + w / 2, y + 2 + oy, down ? 0x202020 : 0xFFFFFF);
+        return w;
     }
 
     private static void bar(GuiGraphics g, Font font, int x, int y, Component label, float value, int color) {

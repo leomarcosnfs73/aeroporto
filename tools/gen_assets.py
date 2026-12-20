@@ -1900,7 +1900,8 @@ def gen_lang():
             'pitch_down': ('Nariz para baixo / inclinar para frente', 'Nose down / tilt forward'),
             'roll_left': ('Rolar / inclinar à esquerda', 'Roll / tilt left'),
             'roll_right': ('Rolar / inclinar à direita', 'Roll / tilt right'),
-            'gear': ('Trem de pouso', 'Landing gear')}
+            'gear': ('Trem de pouso', 'Landing gear'),
+            'help': ('Mostrar/esconder ajuda de controles', 'Show/hide controls help')}
     pt['key.categories.aeroporto'], en['key.categories.aeroporto'] = 'LCS Aeroporto: aeronaves', 'LCS Aeroporto: aircraft'
     for k, (p_, e) in keys.items():
         pt[f'key.{MOD}.{k}'], en[f'key.{MOD}.{k}'] = p_, e
@@ -1923,8 +1924,24 @@ def gen_lang():
         'aeroporto.hud.waiting_terrain': 'Aguardando o terreno à frente carregar…',
         'aeroporto.hud.vertical': 'Vertical %s m/s',
         'aeroporto.hud.no_fuel': 'Sem combustível!',
-        'aeroporto.hud.hint_plane': 'W/S potência · A/D leme · %1$s/%2$s nariz · %3$s/%4$s rolar · %5$s trem · %6$s sai',
-        'aeroporto.hud.hint_rotor': 'W/S sobe/desce · A/D gira · %2$s/%1$s frente/trás · %3$s/%4$s lados · %6$s sai',
+        'aeroporto.help.title': 'Controles',
+        'aeroporto.help.plane.faster': 'Mais rápido',
+        'aeroporto.help.plane.slower': 'Mais devagar (no chão: ré)',
+        'aeroporto.help.plane.turn': 'Virar ← →',
+        'aeroporto.help.plane.up': 'Subir ↑ (bico para cima)',
+        'aeroporto.help.plane.down': 'Descer ↓ (bico para baixo)',
+        'aeroporto.help.plane.roll': 'Inclinar as asas ← →',
+        'aeroporto.help.plane.gear': 'Rodas (trem de pouso)',
+        'aeroporto.help.rotor.up': 'Subir ↑',
+        'aeroporto.help.rotor.down': 'Descer ↓',
+        'aeroporto.help.rotor.turn': 'Girar ← →',
+        'aeroporto.help.rotor.forward': 'Ir para frente',
+        'aeroporto.help.rotor.back': 'Ir para trás',
+        'aeroporto.help.rotor.sideways': 'Ir para os lados ← →',
+        'aeroporto.help.exit': 'Sair da aeronave',
+        'aeroporto.help.keypad': 'Teclas azuis = teclado numérico',
+        'aeroporto.help.hide': '%s esconde esta ajuda',
+        'aeroporto.help.show': '%s: ver controles',
     })
     en.update({
         'aeroporto.aircraft.tip_place': 'Click the ground to place; click the aircraft to board.',
@@ -1945,8 +1962,24 @@ def gen_lang():
         'aeroporto.hud.waiting_terrain': 'Waiting for the terrain ahead to load…',
         'aeroporto.hud.vertical': 'Vertical %s m/s',
         'aeroporto.hud.no_fuel': 'Out of fuel!',
-        'aeroporto.hud.hint_plane': 'W/S throttle · A/D rudder · %1$s/%2$s nose · %3$s/%4$s roll · %5$s gear · %6$s exits',
-        'aeroporto.hud.hint_rotor': 'W/S up/down · A/D turn · %2$s/%1$s forward/back · %3$s/%4$s sideways · %6$s exits',
+        'aeroporto.help.title': 'Controls',
+        'aeroporto.help.plane.faster': 'Faster',
+        'aeroporto.help.plane.slower': 'Slower (on ground: reverse)',
+        'aeroporto.help.plane.turn': 'Turn ← →',
+        'aeroporto.help.plane.up': 'Climb ↑ (nose up)',
+        'aeroporto.help.plane.down': 'Dive ↓ (nose down)',
+        'aeroporto.help.plane.roll': 'Bank the wings ← →',
+        'aeroporto.help.plane.gear': 'Wheels (landing gear)',
+        'aeroporto.help.rotor.up': 'Go up ↑',
+        'aeroporto.help.rotor.down': 'Go down ↓',
+        'aeroporto.help.rotor.turn': 'Spin ← →',
+        'aeroporto.help.rotor.forward': 'Go forward',
+        'aeroporto.help.rotor.back': 'Go back',
+        'aeroporto.help.rotor.sideways': 'Go sideways ← →',
+        'aeroporto.help.exit': 'Leave the aircraft',
+        'aeroporto.help.keypad': 'Blue keys = numeric keypad',
+        'aeroporto.help.hide': '%s hides this help',
+        'aeroporto.help.show': '%s: show controls',
     })
     pt.update({
         'aeroporto.approach_light.phase': 'Fase da sequência: %s de %s',
