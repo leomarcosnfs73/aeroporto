@@ -1921,7 +1921,8 @@ def gen_lang():
             'roll_left': ('Rolar / inclinar à esquerda', 'Roll / tilt left'),
             'roll_right': ('Rolar / inclinar à direita', 'Roll / tilt right'),
             'gear': ('Trem de pouso', 'Landing gear'),
-            'help': ('Mostrar/esconder ajuda de controles', 'Show/hide controls help')}
+            'help': ('Mostrar/esconder ajuda de controles', 'Show/hide controls help'),
+            'look_back': ('Olhar para trás (segurar)', 'Look back (hold)')}
     pt['key.categories.aeroporto'], en['key.categories.aeroporto'] = 'LCS Aeroporto: aeronaves', 'LCS Aeroporto: aircraft'
     for k, (p_, e) in keys.items():
         pt[f'key.{MOD}.{k}'], en[f'key.{MOD}.{k}'] = p_, e
@@ -1964,6 +1965,8 @@ def gen_lang():
         'entity.aeroporto.parachute': 'Paraquedas',
         'aeroporto.help.keypad': 'Teclas azuis = teclado numérico',
         'aeroporto.help.hide': '%s esconde esta ajuda',
+        'aeroporto.help.pin': '%s deixa esta ajuda fixa',
+        'aeroporto.help.look_back': 'Olhar para trás (segurar)',
         'aeroporto.help.show': '%s: ver controles',
     })
     en.update({
@@ -2005,6 +2008,8 @@ def gen_lang():
         'entity.aeroporto.parachute': 'Parachute',
         'aeroporto.help.keypad': 'Blue keys = numeric keypad',
         'aeroporto.help.hide': '%s hides this help',
+        'aeroporto.help.pin': '%s keeps this help on screen',
+        'aeroporto.help.look_back': 'Look back (hold)',
         'aeroporto.help.show': '%s: show controls',
     })
     pt.update({

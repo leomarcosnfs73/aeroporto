@@ -40,10 +40,15 @@ public final class AircraftClient {
     public static final KeyMapping ROLL_RIGHT = key("roll_right", GLFW.GLFW_KEY_KP_6);
     public static final KeyMapping GEAR = key("gear", GLFW.GLFW_KEY_G);
     public static final KeyMapping HELP = key("help", GLFW.GLFW_KEY_H);
+    public static final KeyMapping LOOK_BACK = key("look_back", GLFW.GLFW_KEY_C);
 
     private static CameraType cameraBeforeBoarding;
-    /** Painel de controles no canto (H esconde/mostra; vale para a sessão inteira). */
-    private static boolean showHelp = true;
+    /** Por quanto tempo o painel de controles aparece ao embarcar (5 s). */
+    static final int HELP_TICKS = 100;
+    /** H fixa o painel na tela (até apertar H de novo). */
+    private static boolean helpPinned;
+    /** Ticks que faltam para o painel sumir sozinho. */
+    private static int helpTicks;
 
     private AircraftClient() {}
 
@@ -75,6 +80,7 @@ public final class AircraftClient {
             event.register(ROLL_RIGHT);
             event.register(GEAR);
             event.register(HELP);
+            event.register(LOOK_BACK);
         }
 
         @SubscribeEvent
@@ -99,8 +105,13 @@ public final class AircraftClient {
             if (event.phase != TickEvent.Phase.END) return;
             Minecraft mc = Minecraft.getInstance();
             while (HELP.consumeClick()) {
-                if (mc.player != null && mc.player.getVehicle() instanceof AircraftEntity) showHelp = !showHelp;
+                if (mc.player != null && mc.player.getVehicle() instanceof AircraftEntity) {
+                    boolean visible = helpPinned || helpTicks > 0;
+                    helpPinned = !visible;
+                    helpTicks = 0;
+                }
             }
+            if (helpTicks > 0 && !mc.isPaused()) helpTicks--;
             CockpitAlarmSound.tick(mc);
             BlueprintPreview.tick(mc);
             while (GEAR.consumeClick()) {
@@ -121,6 +132,7 @@ public final class AircraftClient {
             if (event.isMounting()) {
                 cameraBeforeBoarding = mc.options.getCameraType();
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                helpTicks = HELP_TICKS;                                              // mostra as teclas por 5 s
             } else if (cameraBeforeBoarding != null) {
                 mc.options.setCameraType(cameraBeforeBoarding);
                 cameraBeforeBoarding = null;
@@ -152,11 +164,17 @@ public final class AircraftClient {
         public static void camera(ViewportEvent.ComputeCameraAngles event) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || !(mc.player.getVehicle() instanceof AircraftEntity aircraft)) return;
+            boolean back = LOOK_BACK.isDown() && mc.screen == null;                // C: olhar para trás
             if (mc.options.getCameraType().isFirstPerson()) {
-                event.setRoll(event.getRoll() + aircraft.getRoll((float) event.getPartialTick()));
+                float roll = aircraft.getRoll((float) event.getPartialTick());
+                event.setRoll(event.getRoll() + (back ? -roll : roll));
+                if (back) event.setYaw(event.getYaw() + 180F);
             } else if (event.getCamera().getEntity() == mc.player) {
                 double distance = aircraft instanceof PlaneEntity ? 9 : aircraft instanceof RotorcraftEntity r && !(r instanceof com.aeroporto.aircraft.DroneEntity) ? 8 : 5.5;
-                CameraZoom.apply(event.getCamera(), mc.player, (float) event.getPartialTick(), distance);
+                // Olhando para trás, a câmera vai para a frente da aeronave, virada para trás (como no GTA).
+                if (back) event.setYaw(event.getYaw() + 180F);
+                CameraZoom.apply(event.getCamera(), mc.player, (float) event.getPartialTick(), distance,
+                        back ? event.getYaw() : Float.NaN, event.getPitch());
             }
         }
     }
@@ -203,7 +221,7 @@ public final class AircraftClient {
         if (aircraft.getFuel() <= 0 && !mc.player.getAbilities().instabuild) {
             g.drawCenteredString(font, Component.translatable("aeroporto.hud.no_fuel"), width / 2, height / 2 + 20, 0xFF5252);
         }
-        if (showHelp) drawControls(g, font, mc, width, height, plane);
+        if (helpPinned || helpTicks > 0) drawControls(g, font, mc, width, height, plane);
         else {
             Component tip = Component.translatable("aeroporto.help.show", keyLabel(HELP));
             g.drawString(font, tip, width - font.width(tip) - 6, height - 14, 0xAAFFFFFF);
@@ -229,6 +247,7 @@ public final class AircraftClient {
                         HelpRow.of("aeroporto.help.plane.down", PITCH_DOWN),
                         HelpRow.of("aeroporto.help.plane.roll", ROLL_LEFT, ROLL_RIGHT),
                         HelpRow.of("aeroporto.help.plane.gear", GEAR),
+                        HelpRow.of("aeroporto.help.look_back", LOOK_BACK),
                         HelpRow.of("aeroporto.help.plane.exit", o.keyShift))
                 : java.util.List.of(
                         HelpRow.of("aeroporto.help.rotor.up", o.keyUp),
@@ -237,6 +256,7 @@ public final class AircraftClient {
                         HelpRow.of("aeroporto.help.rotor.forward", PITCH_DOWN),
                         HelpRow.of("aeroporto.help.rotor.back", PITCH_UP),
                         HelpRow.of("aeroporto.help.rotor.sideways", ROLL_LEFT, ROLL_RIGHT),
+                        HelpRow.of("aeroporto.help.look_back", LOOK_BACK),
                         HelpRow.of("aeroporto.help.exit", o.keyShift));
         boolean keypad = false;
         int keysW = 0, textW = 0;
@@ -252,7 +272,7 @@ public final class AircraftClient {
         Component title = Component.translatable("aeroporto.help.title");
         java.util.List<Component> notes = new java.util.ArrayList<>();
         if (keypad) notes.add(Component.translatable("aeroporto.help.keypad"));
-        notes.add(Component.translatable("aeroporto.help.hide", keyLabel(HELP)));
+        notes.add(Component.translatable(helpPinned ? "aeroporto.help.hide" : "aeroporto.help.pin", keyLabel(HELP)));
         int innerW = Math.max(keysW + 4 + textW, font.width(title));
         for (Component n : notes) innerW = Math.max(innerW, font.width(n));
         int rowH = 14;

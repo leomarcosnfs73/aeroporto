@@ -226,6 +226,9 @@ public class PlaneEntity extends AircraftEntity {
     public static final double EJECT_HEIGHT = 5.0;
     /** Largado no ar sem ninguém: explode ao bater em qualquer coisa. */
     private boolean abandoned;
+    /** Segundos de "carência" depois do salto: antes disso o avião não explode (estava explodindo junto com o pulo). */
+    public static final int EXPLODE_DELAY_TICKS = 60;
+    private int abandonedTicks;
 
     public boolean isAbandoned() {
         return abandoned;
@@ -239,7 +242,10 @@ public class PlaneEntity extends AircraftEntity {
         if (!player.isAlive() || player.isRemoved() || player.isSpectator()) return;      // morreu ou saiu do jogo
         if (onGround() || blocksBelow(EJECT_HEIGHT)) return;                              // perto do chão: só desce
         ParachuteEntity.deploy(player, vel);
-        if (getPassengers().stream().noneMatch(e -> e instanceof net.minecraft.world.entity.player.Player)) abandoned = true;
+        if (getPassengers().stream().noneMatch(e -> e instanceof net.minecraft.world.entity.player.Player)) {
+            abandoned = true;
+            abandonedTicks = 0;
+        }
     }
 
     /** Há bloco até {@code distance} abaixo? (Só blocos: o jogador que acabou de sair não conta como chão.) */
@@ -260,6 +266,8 @@ public class PlaneEntity extends AircraftEntity {
     public void tick() {
         super.tick();
         if (level().isClientSide || !abandoned || isRemoved()) return;
+        if (++abandonedTicks < EXPLODE_DELAY_TICKS) return;                              // 3 s depois do pulo
+        // Depois disso explode ao bater; se já bateu (parado no chão ou na água), explode na hora.
         if (onGround() || horizontalCollision || verticalCollision || isInWater() || isInLava()) {
             lastDamage = "abandonada no ar, explodiu ao bater";
             double x = getX(), y = getY() + 1, z = getZ();
@@ -273,11 +281,13 @@ public class PlaneEntity extends AircraftEntity {
     protected void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         abandoned = tag.getBoolean("Abandoned");
+        abandonedTicks = tag.getInt("AbandonedTicks");
     }
 
     @Override
     protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Abandoned", abandoned);
+        tag.putInt("AbandonedTicks", abandonedTicks);
     }
 }

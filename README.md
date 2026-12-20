@@ -56,15 +56,17 @@ velocidade, altitude, potência/rotor, combustível, estrutura, trem de pouso e 
 vermelho e branco na hora (fecha sozinho ao tocar o chão ou cair na água, sem dano de queda). Durante a descida:
 **W** plana mais rápido, **S** freia a queda, **A/D** desviam para os lados e o paraquedas vira para onde você olha.
 Não dá para soltar no meio do caminho. **Punição:** o avião largado no ar sem ninguém dentro explode de forma
-inevitável no primeiro impacto (chão, parede, água ou lava): sobra só sucata. A explosão machuca quem estiver perto,
+inevitável ao bater (chão, parede, água ou lava): sobra só sucata. Ele só pode explodir 3 s depois do pulo (se bater
+antes, explode ao completar os 3 s), para não explodir junto com o salto. A explosão machuca quem estiver perto,
 mas não quebra blocos. Se alguém embarcar de novo antes do impacto, o avião volta ao normal. Perto do chão (até 5
 blocos) sair funciona como sempre, sem paraquedas e sem explosão.
 
-**Ajuda de controles:** no canto inferior direito, enquanto pilota, um painel mostra cada tecla desenhada com o que
+**Ajuda de controles:** no canto inferior direito, ao embarcar, um painel mostra por 5 segundos cada tecla desenhada com o que
 ela faz em palavras simples ("Mais rápido", "Subir ↑", "Virar ← →", "Sair da aeronave"), com textos próprios para o
 avião e para helicóptero/drone. A tecla acende em amarelo enquanto está apertada; as do teclado numérico são azuis e
-aparecem só com o número. Usa as teclas que o jogador configurou. **H** esconde/mostra o painel (configurável). Ele
-encolhe sozinho para caber ao lado da barra de itens.
+aparecem só com o número. Usa as teclas que o jogador configurou. Depois some sozinho para não poluir a tela (fica só
+"H: ver controles" pequeno no canto); **H** deixa o painel fixo e outro H esconde (configurável). Ele encolhe
+sozinho para caber ao lado da barra de itens.
 
 **Controles padrão (inspirados no GTA V para PC; mudam em Opções → Controles → "Aeroporto: aeronaves"):**
 
@@ -75,6 +77,11 @@ encolhe sozinho para caber ao lado da barra de itens.
 | Numpad 5 / Numpad 8 | nariz para cima / para baixo | inclina para trás (freia) / para frente (anda) |
 | Numpad 4 / Numpad 6 | rola para a esquerda / direita (a inclinação faz a curva) | inclina para os lados |
 | G | recolhe / baixa o trem de pouso | — |
+| C (segurar) | olhar para trás | olhar para trás |
+
+**Olhar para trás (C):** enquanto segura, em terceira pessoa a câmera vai para a frente da aeronave virada para trás
+(como no GTA); em primeira pessoa olha para trás de dentro da cabine. Soltou, volta ao normal. No modpack o C também é
+usado pelo mod Butchery (prensar nariz de pillager/vindicator); as duas funcionam, mas dá para trocar em Controles.
 
 W/S/A/D são as próprias teclas de andar do Minecraft. Dicas do GTA que valem aqui: no helicóptero, W + Numpad 8
 anda para frente sem perder altura; no avião, solte os Numpads 4/6 e as asas voltam a nivelar sozinhas.

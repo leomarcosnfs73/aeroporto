@@ -211,6 +211,7 @@ public class AeroportoGameTests {
             var chutes = h.getLevel().getEntitiesOfClass(com.aeroporto.aircraft.ParachuteEntity.class, area);
             if (chutes.isEmpty()) h.fail("paraquedas não abriu");
             else if (pilot.getVehicle() != chutes.get(0)) h.fail("jogador não está no paraquedas");
+            if (plane.isRemoved()) h.fail("avião explodiu junto com o pulo");
             pilot.stopRiding();                                                   // tenta soltar no ar
             if (!(pilot.getVehicle() instanceof com.aeroporto.aircraft.ParachuteEntity)) h.fail("soltou o paraquedas no ar");
         });
