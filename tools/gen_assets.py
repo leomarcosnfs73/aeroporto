@@ -27,7 +27,10 @@ OBSTRUCTION_COLORS = {
     'yellow': ((255, 215, 30), 'Amarela', 'Yellow'), 'lime': ((150, 255, 40), 'Verde-Limão', 'Lime'),
     'green': ((40, 220, 70), 'Verde', 'Green'), 'cyan': ((30, 230, 230), 'Ciano', 'Cyan'),
     'light_blue': ((110, 190, 255), 'Azul-Claro', 'Light Blue'), 'blue': ((50, 90, 255), 'Azul', 'Blue'),
-    'purple': ((170, 70, 255), 'Roxa', 'Purple'), 'pink': ((255, 110, 190), 'Rosa', 'Pink'),
+    'purple': ((170, 70, 255), 'Roxa', 'Purple'), 'magenta': ((235, 60, 225), 'Magenta', 'Magenta'),
+    'pink': ((255, 110, 190), 'Rosa', 'Pink'), 'brown': ((170, 100, 50), 'Marrom', 'Brown'),
+    'light_gray': ((190, 190, 185), 'Cinza-Claro', 'Light Gray'), 'gray': ((120, 120, 122), 'Cinza', 'Gray'),
+    'black': ((58, 56, 66), 'Preta', 'Black'),
 }
 SIGN_SYMBOLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'left', 'up', 'right', 'upleft', 'upright', 'PARE']
 

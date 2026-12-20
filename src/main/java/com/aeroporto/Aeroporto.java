@@ -120,7 +120,7 @@ public class Aeroporto {
             () -> new LightBlock(light(7), Block.box(5.5, 0, 5.5, 10.5, 7.5, 10.5)));
     /** Cores extras da luz de obstáculo (a vermelha é a {@link #OBSTRUCTION_LIGHT}). */
     public static final String[] OBSTRUCTION_COLORS = {"white", "orange", "yellow", "lime", "green", "cyan",
-            "light_blue", "blue", "purple", "pink"};
+            "light_blue", "blue", "purple", "magenta", "pink", "brown", "light_gray", "gray", "black"};
 
     static {
         for (String c : OBSTRUCTION_COLORS) block("obstruction_light_" + c,

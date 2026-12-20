@@ -12,7 +12,7 @@ do GTA V para PC. Tudo fica na aba **LCS Aeroporto** do menu criativo (é també
 | Marcações brancas | Faixa Central, Faixa Lateral, Faixas de Cabeceira, Seta, Asfalto Pintado de Branco, Números 0–9, Letras L/R/C |
 | Marcações amarelas | Linha de Taxiamento, Curva de Taxiamento, Linha de Espera, Asfalto Pintado de Amarelo |
 | Desgastadas | Versão "Desgastada" de todas as faixas (tinta falhando, asfalto rachado) |
-| Iluminação | Luzes de Borda (branca, azul, vermelha, verde, amarela), Luz de Aproximação Sequencial, Farol Rotativo, Luz de Obstáculo (vermelha + 10 cores: branca, laranja, amarela, verde-limão, verde, ciano, azul-claro, azul, roxa, rosa) |
+| Iluminação | Luzes de Borda (branca, azul, vermelha, verde, amarela), Luz de Aproximação Sequencial, Farol Rotativo, Luz de Obstáculo (as 16 cores dos corantes) |
 | Sinalização | Placa de Taxiway (A–H, setas, PARE), Biruta, Cone |
 | Estruturas | Portão de Hangar, Radar de Aeródromo, Bomba de Combustível (reservatório), Destilador de AVGAS, Destilador Acoplado |
 | Hangar | Chapa Ondulada (cinza, branca, verde-oliva, enferrujada), Telhado de Chapa (+ escada e laje), Viga de Aço, Piso de Hangar (liso e com faixa amarela), Faixa Zebrada, Luminária de Hangar |
@@ -188,7 +188,8 @@ shaderpack **extraído em pasta** no padrão Euphoria Patches (ex.: `Complementa
 
 | ID do shader | Blocos |
 |---|---|
-| `21000` branca | Luz de Borda Branca, Luz de Aproximação, Farol Rotativo, Luminária de Hangar, Farol de Heliponto, Luz de Obstáculo Branca |
+| `21000` branca | Luz de Borda Branca, Luz de Aproximação, Farol Rotativo, Luminária de Hangar, Farol de Heliponto, Luzes de Obstáculo Branca, Cinza-Claro, Cinza e Preta |
+| `21002` marrom | Luz de Obstáculo Marrom |
 | `21004` vermelha | Luz de Borda Vermelha, Luz de Obstáculo, Placa PARE |
 | `21006` laranja | Luz de Obstáculo Laranja |
 | `21008` amarela | Luz de Borda Amarela, Luz de Obstáculo Amarela, Placas de posição e direção |
@@ -198,6 +199,7 @@ shaderpack **extraído em pasta** no padrão Euphoria Patches (ex.: `Complementa
 | `21016` azul-claro | Luz de Obstáculo Azul-Claro |
 | `21018` azul | Luz de Borda Azul, Luz de Obstáculo Azul |
 | `21020` roxa | Luz de Obstáculo Roxa |
+| `21022` magenta | Luz de Obstáculo Magenta |
 | `21024` rosa | Luz de Obstáculo Rosa |
 
 Com isso as luzes ganham luz colorida e brilho calculado pelos pixels claros da textura (o flash das luzes

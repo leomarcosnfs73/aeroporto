@@ -11,6 +11,11 @@
     "aeroporto:obstruction_light_light_blue",
     "aeroporto:obstruction_light_blue",
     "aeroporto:obstruction_light_purple",
-    "aeroporto:obstruction_light_pink"
+    "aeroporto:obstruction_light_magenta",
+    "aeroporto:obstruction_light_pink",
+    "aeroporto:obstruction_light_brown",
+    "aeroporto:obstruction_light_light_gray",
+    "aeroporto:obstruction_light_gray",
+    "aeroporto:obstruction_light_black"
   ]
 }

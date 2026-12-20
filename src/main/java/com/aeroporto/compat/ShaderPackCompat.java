@@ -36,7 +36,10 @@ public final class ShaderPackCompat {
         // Luzes brancas
         // Luzes que apagam com clique entram só acesas (LIT): apagadas não brilham no shader.
         ENTRIES.put("21000", lit("edge_light_white") + NS + "approach_light " + lit("rotating_beacon") + lit("hangar_lamp")
-                + lit("heliport_beacon") + lit("obstruction_light_white").trim());
+                + lit("heliport_beacon") + lit("obstruction_light_white")
+                // o Euphoria usa a fonte branca também para preto e cinza
+                + lit("obstruction_light_light_gray") + lit("obstruction_light_gray") + lit("obstruction_light_black").trim());
+        ENTRIES.put("21002", lit("obstruction_light_brown").trim());
         // Vermelhas (inclui a placa PARE)
         ENTRIES.put("21004", lit("edge_light_red") + lit("obstruction_light") + NS + "taxiway_sign:symbol=13");
         // Amarelas (placas de posição e direção)
@@ -48,6 +51,7 @@ public final class ShaderPackCompat {
         ENTRIES.put("21016", lit("obstruction_light_light_blue").trim());
         ENTRIES.put("21018", lit("edge_light_blue") + lit("obstruction_light_blue").trim());
         ENTRIES.put("21020", lit("obstruction_light_purple").trim());
+        ENTRIES.put("21022", lit("obstruction_light_magenta").trim());
         ENTRIES.put("21024", lit("obstruction_light_pink").trim());
     }
 
