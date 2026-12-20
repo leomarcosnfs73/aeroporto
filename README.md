@@ -52,6 +52,14 @@ soltar o mouse, depois de 2,5 s ela volta sozinha, suavemente, para trás da aer
 O boneco fica parado no assento ou no deck: o corpo acompanha a aeronave, sem balançar as pernas nem a capa. O painel no canto mostra
 velocidade, altitude, potência/rotor, combustível, estrutura, trem de pouso e aviso de **ESTOL**.
 
+**Paraquedas (só no avião monomotor):** quem sai do avião com mais de 5 blocos de altura abre um paraquedas
+vermelho e branco na hora (fecha sozinho ao tocar o chão ou cair na água, sem dano de queda). Durante a descida:
+**W** plana mais rápido, **S** freia a queda, **A/D** desviam para os lados e o paraquedas vira para onde você olha.
+Não dá para soltar no meio do caminho. **Punição:** o avião largado no ar sem ninguém dentro explode de forma
+inevitável no primeiro impacto (chão, parede, água ou lava): sobra só sucata. A explosão machuca quem estiver perto,
+mas não quebra blocos. Se alguém embarcar de novo antes do impacto, o avião volta ao normal. Perto do chão (até 5
+blocos) sair funciona como sempre, sem paraquedas e sem explosão.
+
 **Ajuda de controles:** no canto inferior direito, enquanto pilota, um painel mostra cada tecla desenhada com o que
 ela faz em palavras simples ("Mais rápido", "Subir ↑", "Virar ← →", "Sair da aeronave"), com textos próprios para o
 avião e para helicóptero/drone. A tecla acende em amarelo enquanto está apertada; as do teclado numérico são azuis e

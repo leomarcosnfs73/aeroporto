@@ -592,7 +592,7 @@ public abstract class AircraftEntity extends Entity {
     }
 
     /** Última causa de dano, para o log se ela for destruída. */
-    private String lastDamage = "batida";
+    protected String lastDamage = "batida";
 
     protected void damageAircraft(float amount) {
         // Sem ninguém dentro ela pode ficar avariada, mas nunca é destruída (estrutura para em 1; dá para consertar).

@@ -211,6 +211,9 @@ public class Aeroporto {
     public static final RegistryObject<EntityType<HelicopterEntity>> HELICOPTER = ENTITY_TYPES.register("helicopter",
             () -> EntityType.Builder.<HelicopterEntity>of(HelicopterEntity::new, MobCategory.MISC).sized(2.0F, 2.1F)
                     .clientTrackingRange(12).updateInterval(1).build("helicopter"));
+    public static final RegistryObject<EntityType<com.aeroporto.aircraft.ParachuteEntity>> PARACHUTE = ENTITY_TYPES.register("parachute",
+            () -> EntityType.Builder.<com.aeroporto.aircraft.ParachuteEntity>of(com.aeroporto.aircraft.ParachuteEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F).clientTrackingRange(10).updateInterval(1).build("parachute"));
     public static final RegistryObject<EntityType<DroneEntity>> DRONE = ENTITY_TYPES.register("drone",
             () -> EntityType.Builder.<DroneEntity>of(DroneEntity::new, MobCategory.MISC).sized(2.2F, 0.9F)
                     .clientTrackingRange(10).updateInterval(1).build("drone"));

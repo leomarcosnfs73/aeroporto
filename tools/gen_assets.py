@@ -1567,7 +1567,27 @@ def gen_palette_models():
                    {'parent': f'{MOD}:aircraft/{kind}_item', 'overrides': overrides})
 
 
+def parachute():
+    """Velame em 5 gomos (vermelho/branco) curvado como um arco, e 4 linhas até os ombros (y 22 px = ombro, escala 1,6)."""
+    els = []
+    gomos = [(-8, 26.0, '#red'), (-2, 28.5, '#white'), (4, 29.5, '#red'), (12, 28.5, '#white'), (18, 26.0, '#red')]
+    widths = [6, 6, 8, 6, 6]
+    for (x0, y, tex), w in zip(gomos, widths):
+        els.append(ael([x0, y, 1], [x0 + w, y + 1.2, 15], tex, full_uv=True))
+        els.append(ael([x0, y - 0.6, 1], [x0 + w, y, 1.4], '#dark', full_uv=True))          # bainha da frente
+        els.append(ael([x0, y - 0.6, 14.6], [x0 + w, y, 15], '#dark', full_uv=True))        # bainha de trás
+    # Linhas: dos cantos do velame até o "arreio" nos ombros (x 5..11, y 13). 22,5° no eixo z, em pares espelhados.
+    for z in (3, 13):
+        els.append(ael([4.9, 13, z], [5.2, 26.5, z + 0.3], '#dark', full_uv=True, rot={'angle': 22.5, 'axis': 'z', 'origin': [5, 13, z]}))
+        els.append(ael([10.8, 13, z], [11.1, 26.5, z + 0.3], '#dark', full_uv=True, rot={'angle': -22.5, 'axis': 'z', 'origin': [11, 13, z]}))
+    # (Sem arreio: fica na altura dos olhos e, em primeira pessoa, tampava a tela inteira.)
+    for e in els:
+        e['shade'] = False                     # visto de baixo: sem o sombreamento das faces de baixo
+    return els
+
+
 def gen_aircraft_models():
+    aircraft_model('parachute', parachute())
     aircraft_model('plane_body', plane_body())
     aircraft_model('plane_gear', plane_gear())
     aircraft_model('plane_propeller', plane_prop())
@@ -1939,6 +1959,9 @@ def gen_lang():
         'aeroporto.help.rotor.back': 'Ir para trás',
         'aeroporto.help.rotor.sideways': 'Ir para os lados ← →',
         'aeroporto.help.exit': 'Sair da aeronave',
+        'aeroporto.help.plane.exit': 'Sair (no ar: paraquedas!)',
+        'aeroporto.parachute.open': 'Paraquedas aberto! W: planar mais rápido · S: frear a queda',
+        'entity.aeroporto.parachute': 'Paraquedas',
         'aeroporto.help.keypad': 'Teclas azuis = teclado numérico',
         'aeroporto.help.hide': '%s esconde esta ajuda',
         'aeroporto.help.show': '%s: ver controles',
@@ -1977,6 +2000,9 @@ def gen_lang():
         'aeroporto.help.rotor.back': 'Go back',
         'aeroporto.help.rotor.sideways': 'Go sideways ← →',
         'aeroporto.help.exit': 'Leave the aircraft',
+        'aeroporto.help.plane.exit': 'Leave (in the air: parachute!)',
+        'aeroporto.parachute.open': 'Parachute open! W: glide faster · S: slow the fall',
+        'entity.aeroporto.parachute': 'Parachute',
         'aeroporto.help.keypad': 'Blue keys = numeric keypad',
         'aeroporto.help.hide': '%s hides this help',
         'aeroporto.help.show': '%s: show controls',

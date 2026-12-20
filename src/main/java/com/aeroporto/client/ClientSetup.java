@@ -17,6 +17,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(Aeroporto.PLANE.get(), AircraftRenderer::new);
         event.registerEntityRenderer(Aeroporto.HELICOPTER.get(), AircraftRenderer::new);
         event.registerEntityRenderer(Aeroporto.DRONE.get(), AircraftRenderer::new);
+        event.registerEntityRenderer(Aeroporto.PARACHUTE.get(), ParachuteRenderer::new);
     }
 
     /** O ícone do item mostra a pintura guardada nele (sem pintura = original). */
@@ -36,5 +37,6 @@ public final class ClientSetup {
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         event.register(RadarRenderer.ANTENNA);
         AircraftRenderer.MODELS.forEach(event::register);
+        event.register(ParachuteRenderer.MODEL);
     }
 }

@@ -191,6 +191,62 @@ public class AeroportoGameTests {
         h.succeed();
     }
 
+    /**
+     * Pular do monomotor no ar abre o paraquedas (não dá para soltar no ar); o avião largado cai e explode ao bater;
+     * ao tocar o chão o paraquedas fecha e solta o jogador.
+     */
+    @GameTest(template = "empty16", timeoutTicks = 400)
+    public static void planeEjectionOpensParachute(GameTestHelper h) {
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+        PlaneEntity plane = h.spawn(Aeroporto.PLANE.get(), new BlockPos(8, 12, 8));
+        Player pilot = remotePilot(h);
+        pilot.setPos(plane.position());
+        pilot.startRiding(plane, true);
+        var area = new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).inflate(40);
+        h.runAfterDelay(1, () -> {
+            pilot.stopRiding();
+            if (!plane.isAbandoned()) h.fail("avião não ficou abandonado");
+        });
+        h.runAfterDelay(3, () -> {
+            var chutes = h.getLevel().getEntitiesOfClass(com.aeroporto.aircraft.ParachuteEntity.class, area);
+            if (chutes.isEmpty()) h.fail("paraquedas não abriu");
+            else if (pilot.getVehicle() != chutes.get(0)) h.fail("jogador não está no paraquedas");
+            pilot.stopRiding();                                                   // tenta soltar no ar
+            if (!(pilot.getVehicle() instanceof com.aeroporto.aircraft.ParachuteEntity)) h.fail("soltou o paraquedas no ar");
+        });
+        h.startSequence()
+                .thenWaitUntil(() -> { if (!plane.isRemoved()) h.fail("avião ainda no ar"); })
+                .thenExecute(() -> {
+                    var chute = (com.aeroporto.aircraft.ParachuteEntity) pilot.getVehicle();
+                    if (chute == null) {
+                        h.fail("paraquedas sumiu antes de pousar");
+                        return;
+                    }
+                    chute.setPos(chute.getX(), h.absolutePos(new BlockPos(0, 1, 0)).getY() + 0.05, chute.getZ());
+                })
+                .thenWaitUntil(() -> { if (pilot.isPassenger()) h.fail("ainda pendurado"); })
+                .thenSucceed();
+    }
+
+    /** Descer do avião no chão (ou perto dele) não abre paraquedas nem abandona o avião. */
+    @GameTest(template = "empty8")
+    public static void groundExitNoParachute(GameTestHelper h) {
+        floor(h);
+        PlaneEntity plane = h.spawn(Aeroporto.PLANE.get(), new BlockPos(4, 1, 4));
+        Player pilot = remotePilot(h);
+        pilot.startRiding(plane, true);
+        h.runAfterDelay(2, () -> {
+            pilot.stopRiding();
+            if (plane.isAbandoned()) h.fail("abandonado no chão");
+        });
+        h.runAfterDelay(5, () -> {
+            var area = new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).inflate(20);
+            if (!h.getLevel().getEntitiesOfClass(com.aeroporto.aircraft.ParachuteEntity.class, area).isEmpty()) h.fail("abriu paraquedas no chão");
+            if (plane.isRemoved()) h.fail("avião sumiu");
+            h.succeed();
+        });
+    }
+
     private static void floor(GameTestHelper h) {
         for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
     }

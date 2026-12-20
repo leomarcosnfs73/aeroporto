@@ -220,4 +220,64 @@ public class PlaneEntity extends AircraftEntity {
         // Pousar de barriga (trem recolhido) arrasta e danifica.
         if (!isGearDown() && onGround() && lastVel.horizontalDistance() > 0.25) crash(4F);
     }
+
+    // ---------------------------------------------------------------- paraquedas e avião abandonado (estilo GTA)
+    /** Altura mínima do chão para o paraquedas abrir ao pular. */
+    public static final double EJECT_HEIGHT = 5.0;
+    /** Largado no ar sem ninguém: explode ao bater em qualquer coisa. */
+    private boolean abandoned;
+
+    public boolean isAbandoned() {
+        return abandoned;
+    }
+
+    @Override
+    protected void removePassenger(net.minecraft.world.entity.Entity passenger) {
+        Vec3 vel = level().isClientSide ? getDeltaMovement() : position().subtract(xo, yo, zo);
+        super.removePassenger(passenger);
+        if (level().isClientSide || isRemoved() || !(passenger instanceof net.minecraft.world.entity.player.Player player)) return;
+        if (!player.isAlive() || player.isRemoved() || player.isSpectator()) return;      // morreu ou saiu do jogo
+        if (onGround() || blocksBelow(EJECT_HEIGHT)) return;                              // perto do chão: só desce
+        ParachuteEntity.deploy(player, vel);
+        if (getPassengers().stream().noneMatch(e -> e instanceof net.minecraft.world.entity.player.Player)) abandoned = true;
+    }
+
+    /** Há bloco até {@code distance} abaixo? (Só blocos: o jogador que acabou de sair não conta como chão.) */
+    private boolean blocksBelow(double distance) {
+        for (net.minecraft.world.phys.shapes.VoxelShape s : level().getBlockCollisions(this, getBoundingBox().expandTowards(0, -distance, 0))) {
+            if (!s.isEmpty()) return true;
+        }
+        return false;
+    }
+
+    @Override
+    protected void addPassenger(net.minecraft.world.entity.Entity passenger) {
+        super.addPassenger(passenger);
+        if (passenger instanceof net.minecraft.world.entity.player.Player) abandoned = false;   // alguém assumiu
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide || !abandoned || isRemoved()) return;
+        if (onGround() || horizontalCollision || verticalCollision || isInWater() || isInLava()) {
+            lastDamage = "abandonada no ar, explodiu ao bater";
+            double x = getX(), y = getY() + 1, z = getZ();
+            destroy(false);
+            // Explosão de verdade (fere quem estiver perto), mas sem quebrar blocos: não destrói a base.
+            level().explode(null, x, y, z, 3.0F, true, net.minecraft.world.level.Level.ExplosionInteraction.NONE);
+        }
+    }
+
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        abandoned = tag.getBoolean("Abandoned");
+    }
+
+    @Override
+    protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("Abandoned", abandoned);
+    }
 }

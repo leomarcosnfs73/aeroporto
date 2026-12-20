@@ -229,7 +229,7 @@ public final class AircraftClient {
                         HelpRow.of("aeroporto.help.plane.down", PITCH_DOWN),
                         HelpRow.of("aeroporto.help.plane.roll", ROLL_LEFT, ROLL_RIGHT),
                         HelpRow.of("aeroporto.help.plane.gear", GEAR),
-                        HelpRow.of("aeroporto.help.exit", o.keyShift))
+                        HelpRow.of("aeroporto.help.plane.exit", o.keyShift))
                 : java.util.List.of(
                         HelpRow.of("aeroporto.help.rotor.up", o.keyUp),
                         HelpRow.of("aeroporto.help.rotor.down", o.keyDown),
