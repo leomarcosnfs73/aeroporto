@@ -175,6 +175,8 @@ Teste local: `gradlew runServer` sobe um servidor em `run-server/` (crie `eula.t
 As animações (sequência, farol, luz de obstáculo) são texturas animadas: não usam ticks nem recalculam a luz do mundo.
 
 **Acender e apagar:** Luzes de Borda, Luz de Obstáculo, Farol Rotativo, Farol de Heliponto e Luminária de Hangar
+grudam onde forem colocadas (no chão ficam em pé, na lateral de um bloco deitam na parede, embaixo de um bloco
+ficam penduradas de cabeça para baixo; a luminária de hangar nasce no teto e também vai no chão ou na parede);
 saem acesas; clique com a mão vazia para apagar ou acender (som de alavanca). Apagadas não iluminam e a lente fica
 escura. A Luz de Aproximação não apaga: o clique dela ajusta a fase da sequência.
 

@@ -891,8 +891,16 @@ def gen_light_switch_models():
         for e in off['elements']:
             e.pop('forge_data', None)
         model(n + '_off', off)
-        blockstate(n, {'variants': {'lit=true': {'model': f'{MOD}:block/{n}'},
-                                    'lit=false': {'model': f'{MOD}:block/{n}_off'}}})
+        # Presa no chão, na parede ou no teto (como a vara do End). A luminária de hangar nasce pendurada no teto.
+        rot = {'up': {}, 'down': {'x': 180}, 'north': {'x': 90}, 'east': {'x': 90, 'y': 90},
+               'south': {'x': 90, 'y': 180}, 'west': {'x': 90, 'y': 270}}
+        opp = {'up': 'down', 'down': 'up', 'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}
+        variants = {}
+        for f in rot:
+            r = rot[opp[f]] if n == 'hangar_lamp' else rot[f]
+            for lit in ('true', 'false'):
+                variants[f'facing={f},lit={lit}'] = dict({'model': f'{MOD}:block/{n}' + ('' if lit == 'true' else '_off')}, **r)
+        blockstate(n, {'variants': variants})
 
 
 def gen_blueprint_icons():

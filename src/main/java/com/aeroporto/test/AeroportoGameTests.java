@@ -137,6 +137,25 @@ public class AeroportoGameTests {
         });
     }
 
+    /** Luz colocada na parede encosta no bloco de apoio; luminária de hangar nasce no teto e pode ir para o chão. */
+    @GameTest(template = "empty8")
+    public static void lightsAttachToWalls(GameTestHelper h) {
+        var F = com.aeroporto.block.LightBlock.FACING;
+        var obs = Aeroporto.OBSTRUCTION_LIGHT.get().defaultBlockState();
+        if (obs.getValue(F) != net.minecraft.core.Direction.UP) h.fail("luz de obstáculo não nasce no chão");
+        var box = obs.setValue(F, net.minecraft.core.Direction.NORTH).getShape(h.getLevel(), BlockPos.ZERO).bounds();
+        if (box.maxZ < 0.999) h.fail("na parede norte não encosta no bloco ao sul: " + box);
+        box = obs.setValue(F, net.minecraft.core.Direction.EAST).getShape(h.getLevel(), BlockPos.ZERO).bounds();
+        if (box.minX > 0.001) h.fail("na parede leste não encosta no bloco a oeste: " + box);
+        box = obs.setValue(F, net.minecraft.core.Direction.DOWN).getShape(h.getLevel(), BlockPos.ZERO).bounds();
+        if (box.maxY < 0.999) h.fail("no teto não encosta em cima: " + box);
+        var lamp = Aeroporto.HANGAR_LAMP.get().defaultBlockState();
+        if (lamp.getValue(F) != net.minecraft.core.Direction.DOWN) h.fail("luminária não nasce no teto");
+        if (lamp.getShape(h.getLevel(), BlockPos.ZERO).bounds().maxY < 0.999) h.fail("luminária solta do teto");
+        if (lamp.setValue(F, net.minecraft.core.Direction.UP).getShape(h.getLevel(), BlockPos.ZERO).bounds().minY > 0.001) h.fail("luminária no chão flutuando");
+        h.succeed();
+    }
+
     private static void floor(GameTestHelper h) {
         for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
     }

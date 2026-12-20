@@ -161,7 +161,8 @@ public class Aeroporto {
     public static final RegistryObject<Block> HAZARD_STRIPES = block("hazard_stripes", () -> new Block(floor(MapColor.COLOR_YELLOW)));
     public static final RegistryObject<LightBlock> HANGAR_LAMP = block("hangar_lamp",
             () -> new LightBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.0F)
-                    .sound(SoundType.LANTERN).noOcclusion().lightLevel(s -> LightBlock.emission(s, 15)), Block.box(4, 8, 4, 12, 16, 12)));
+                    .sound(SoundType.LANTERN).noOcclusion().lightLevel(s -> LightBlock.emission(s, 15)), Block.box(4, 8, 4, 12, 16, 12),
+                    net.minecraft.core.Direction.DOWN));
     public static final RegistryObject<Block> HELIPAD_CONCRETE = block("helipad_concrete", () -> new Block(floor(MapColor.COLOR_GREEN)));
     public static final RegistryObject<MarkingBlock> HELIPAD_EDGE = block("helipad_edge", () -> new MarkingBlock(floor(MapColor.COLOR_GREEN)));
     public static final RegistryObject<MarkingBlock> HELIPAD_CORNER = block("helipad_corner", () -> new MarkingBlock(floor(MapColor.COLOR_GREEN)));

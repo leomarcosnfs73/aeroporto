@@ -1,10 +1,56 @@
 {
   "variants": {
-    "lit=true": {
+    "facing=up,lit=true": {
+      "model": "aeroporto:block/hangar_lamp",
+      "x": 180
+    },
+    "facing=up,lit=false": {
+      "model": "aeroporto:block/hangar_lamp_off",
+      "x": 180
+    },
+    "facing=down,lit=true": {
       "model": "aeroporto:block/hangar_lamp"
     },
-    "lit=false": {
+    "facing=down,lit=false": {
       "model": "aeroporto:block/hangar_lamp_off"
+    },
+    "facing=north,lit=true": {
+      "model": "aeroporto:block/hangar_lamp",
+      "x": 90,
+      "y": 180
+    },
+    "facing=north,lit=false": {
+      "model": "aeroporto:block/hangar_lamp_off",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,lit=true": {
+      "model": "aeroporto:block/hangar_lamp",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east,lit=false": {
+      "model": "aeroporto:block/hangar_lamp_off",
+      "x": 90,
+      "y": 270
+    },
+    "facing=south,lit=true": {
+      "model": "aeroporto:block/hangar_lamp",
+      "x": 90
+    },
+    "facing=south,lit=false": {
+      "model": "aeroporto:block/hangar_lamp_off",
+      "x": 90
+    },
+    "facing=west,lit=true": {
+      "model": "aeroporto:block/hangar_lamp",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west,lit=false": {
+      "model": "aeroporto:block/hangar_lamp_off",
+      "x": 90,
+      "y": 90
     }
   }
 }
