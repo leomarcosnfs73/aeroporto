@@ -164,7 +164,7 @@ public abstract class AircraftEntity extends Entity {
         return entityData.get(DATA_HEALTH);
     }
 
-    protected void setHealth(float health) {
+    public void setHealth(float health) {
         entityData.set(DATA_HEALTH, Mth.clamp(health, 0, spec().maxHealth()));
     }
 
@@ -397,8 +397,9 @@ public abstract class AircraftEntity extends Entity {
 
     protected void extraCrashChecks(Vec3 lastVel) {}
 
-    protected void crash(float damage) {
+    public void crash(float damage) {
         crashCooldown = 20;
+        lastDamage = "batida";
         level().playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 0.8F, 0.6F);
         damageAircraft(damage);
     }
@@ -567,6 +568,7 @@ public abstract class AircraftEntity extends Entity {
         Entity attacker = source.getEntity();
         if (attacker != null && hasPassenger(attacker)) return false;
         if (attacker instanceof Player p && p.getAbilities().instabuild) {
+            logRemoval("removida no criativo por " + p.getName().getString());
             ejectPassengers();
             discard();
             return true;
@@ -581,19 +583,36 @@ public abstract class AircraftEntity extends Entity {
             if (dismantle >= spec().maxHealth()) destroy(true);
             return true;
         }
+        // Estacionada (ninguém dentro): só jogador causa dano. Zumbis, hordas, mobs, fogo, lava e explosões que não
+        // vieram de um jogador não destroem mais as aeronaves deixadas na base.
+        if (getPassengers().isEmpty() && !(attacker instanceof Player)) return false;
+        lastDamage = source.getMsgId() + (attacker != null ? " de " + attacker.getName().getString() : "");
         damageAircraft(amount);
         return true;
     }
 
+    /** Última causa de dano, para o log se ela for destruída. */
+    private String lastDamage = "batida";
+
     protected void damageAircraft(float amount) {
+        // Sem ninguém dentro ela pode ficar avariada, mas nunca é destruída (estrutura para em 1; dá para consertar).
+        if (getPassengers().isEmpty()) amount = Math.min(amount, getHealth() - 1);
+        if (amount <= 0) return;
         entityData.set(DATA_HURT, 10);
         setHealth(getHealth() - amount);
         if (getHealth() <= 0) destroy(false);
     }
 
+    /** Toda aeronave que sai do mundo fica registrada no log do jogo: onde, qual e por quê. */
+    private void logRemoval(String why) {
+        com.aeroporto.Aeroporto.LOG.info("[Aeroporto] {} {} em {} {} {} ({}): {}", getType().getDescriptionId(), getUUID(),
+                (int) getX(), (int) getY(), (int) getZ(), level().dimension().location(), why);
+    }
+
     /** Desmontada por um jogador: vira item. Destruída numa batida: explode em sucata. */
     protected void destroy(boolean byPlayer) {
         if (!(level() instanceof ServerLevel server)) return;
+        logRemoval(byPlayer ? "desmontada por jogador (virou item)" : "destruída (" + lastDamage + ")");
         ejectPassengers();
         if (byPlayer) {
             spawnAtLocation(toItem());

@@ -131,8 +131,12 @@ fornalha (devolvendo o galão).
 ferro na mão conserta 25% (botão direito). Golpes corpo a corpo de jogador desmontam a aeronave sem gastar a
 estrutura (~8 socos no avião, 7 no helicóptero, 4 no drone; zera se parar de bater por 3 s) e ela cai como item no
 chão. O item guarda pintura, estrutura e combustível (aparecem na descrição), e a aeronave volta no mesmo estado:
-recolher e colocar de novo não conserta. Tiros, explosões e mobs causam dano de verdade. No criativo, um golpe some
-com ela. Destruída (estrutura a zero), ela explode em sucata (alguns lingotes de ferro).
+recolher e colocar de novo não conserta. Tiros, explosões e mobs causam dano de verdade em voo. No criativo, um golpe
+some com ela. Destruída (estrutura a zero), ela explode em sucata (alguns lingotes de ferro).
+
+**Estacionada (ninguém dentro):** só jogador causa dano. Zumbis, hordas, mobs, fogo, lava e explosões sem jogador
+por trás não a atingem, e nenhuma batida ou queda a destrói: no máximo fica avariada com estrutura 1. Toda aeronave
+destruída, desmontada ou removida fica registrada no `logs/latest.log` (`[Aeroporto] ... em X Y Z: motivo`).
 
 ## Servidor (multijogador)
 

@@ -173,6 +173,24 @@ public class AeroportoGameTests {
         h.succeed();
     }
 
+    /** Aeronave estacionada: zumbi, explosão, fogo e lava não causam dano; nem uma batida a destrói sem ninguém dentro. */
+    @GameTest(template = "empty8")
+    public static void parkedAircraftSurvives(GameTestHelper h) {
+        floor(h);
+        PlaneEntity plane = h.spawn(Aeroporto.PLANE.get(), new BlockPos(4, 1, 4));
+        var zombie = h.spawn(EntityType.ZOMBIE, new BlockPos(1, 1, 1));
+        float full = plane.getHealth();
+        var src = h.getLevel().damageSources();
+        plane.hurt(src.mobAttack(zombie), 500);
+        plane.hurt(src.explosion(null, null), 500);
+        plane.hurt(src.onFire(), 500);
+        plane.hurt(src.lava(), 500);
+        if (plane.getHealth() != full) h.fail("estacionada levou dano: " + plane.getHealth());
+        plane.crash(9999);
+        if (!plane.isAlive() || plane.getHealth() < 1) h.fail("batida sem ninguém dentro destruiu");
+        h.succeed();
+    }
+
     private static void floor(GameTestHelper h) {
         for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
     }
@@ -386,7 +404,7 @@ public class AeroportoGameTests {
         AircraftEntity plane = h.spawn(Aeroporto.PLANE.get(), new BlockPos(4, 1, 4));
         Player player = remotePilot(h);
         h.runAfterDelay(1, () -> {
-            plane.hurt(h.getLevel().damageSources().generic(), 33F);      // dano de verdade: 60 -> 27
+            plane.setHealth(27F);                                          // avariada: 60 -> 27
             plane.setFuel(5000);
             float health = plane.getHealth();
             if (health > 28F || health < 26F) h.fail("dano não aplicado: " + health);

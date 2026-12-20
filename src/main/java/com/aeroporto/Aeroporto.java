@@ -65,6 +65,8 @@ import java.util.function.Supplier;
 
 @Mod(Aeroporto.MODID)
 public class Aeroporto {
+    public static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
+
     public static final String MODID = "aeroporto";
 
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, MODID);
